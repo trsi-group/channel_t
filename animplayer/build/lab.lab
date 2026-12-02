@@ -1,0 +1,39 @@
+--- Symbol List (sorted by symbol)
+0.Delay                  08c6              (R )
+anim_main                0872              (R )
+animplayer               0894              (R )
+animplayer_end           08cd              (R )
+animplayer_loop          089a              (R )
+animplayer_no_sleep      08aa              (R )
+BIOS_CLEAR_SCREEN        00d0                  
+BIOS_DELAY               008f                  
+BIOS_DRAW_CHARACTER      0679                  
+BIOS_POP_K               011e                  
+BIOS_PUSH_K              0107                  
+cartridge.init           0800                  
+COLOR_BACKGROUND         00c0              (R )
+COLOR_BLUE               0080              (R )
+COLOR_GREEN              0000              (R )
+COLOR_RED                0040              (R )
+COLOUR_BACKGROUND        00c0                  
+COLOUR_BLUE              0080                  
+COLOUR_GREEN             0000                  
+COLOUR_RES               0040                  
+enable_timer             0857              (R )
+game_size                0040                  
+INCLUDE_DEPRECATED       0000 ????         (R )
+irq_routine              080d              (R )
+music_data               08ee              (R )
+music_note               2804              (R )
+no_song_end              0838              (R )
+PORT_5_COPY              0008              (R )
+ram                      2800                  
+signature                1d81                  
+STANDALONE               0000              (R )
+starfield                0b58              (R )
+startfield_anim          0889              (R )
+VERSION_CHANNELF         0065                  
+VERSION_VES              0065                  
+wait_for_interrupt       08d5              (R )
+wait_for_interrupt_loop  08df              (R )
+--- End of Symbol List.

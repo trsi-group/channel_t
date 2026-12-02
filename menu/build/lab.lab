@@ -1,0 +1,259 @@
+--- Symbol List (sorted by symbol)
+0.next_pal_row           1bac              (R )
+0_off                    1740                  
+10.change_order          001e ????         (R )
+10.no_change_order       001d ????         (R )
+100.change_order         1bbf              (R )
+100.no_change_order      1bbe              (R )
+102.Delayplotwait        1bd9              (R )
+104.Delayplotwait        1bfa              (R )
+12.Delayplotwait         0038 ????         (R )
+127.Delayplotwait        1d0e              (R )
+129.Delayplotwait        1d36              (R )
+13.Delayplotwait         0869              (R )
+131.Delayplotwait        1d58              (R )
+136.Delayplotwait        1d90              (R )
+138.Delayplotwait        1db2              (R )
+14.Delayplotwait         0059 ????         (R )
+16.Delayplotwait         0884              (R )
+19.Delayplotwait         089f              (R )
+1_off                    1744                  
+22.Delayplotwait         08ba              (R )
+2_off                    1748                  
+37.Delayplotwait         016d ????         (R )
+39.Delayplotwait         0195 ????         (R )
+3_off                    174c                  
+41.Delayplotwait         01b7 ????         (R )
+45.delay1                0970              (R )
+45.dlyloop               0972              (R )
+46.Delayplotwait         01ef ????         (R )
+48.Delayplotwait         0211 ????         (R )
+4_off                    1750                  
+50.delay1                099f              (R )
+50.dlyloop               09a1              (R )
+55.delay1                09cb              (R )
+55.dlyloop               09cd              (R )
+5_off                    1754                  
+6_off                    1758                  
+7_off                    175c                  
+8.Delayplotwait          0839              (R )
+83.delay1                0b76              (R )
+83.dlyloop               0b78              (R )
+8_off                    1760                  
+9_off                    1764                  
+a_off                    1784                  
+alph_off                 1780                  
+and_off                  1718                  
+arrow_down               0026      str     (R ) "&"
+arrow_left               0028      str     (R ) "("
+arrow_menu               0023      str     (R ) "#"
+arrow_right              0029      str     (R ) ")"
+arrow_up                 0025      str     (R ) "%"
+aster_off                1728                  
+b_off                    1788                  
+big_loop                 1c4a              (R )
+BIOS_CLEAR_SCREEN        00d0                  
+BIOS_DELAY               008f                  
+BIOS_DRAW_CHARACTER      0679                  
+BIOS_POP_K               011e                  
+BIOS_PUSH_K              0107                  
+blit_char                08c6              (R )
+c_off                    178c                  
+cart_page_no             2808              (R )
+cart_text                1900              (R )
+cart_text_no             2807              (R )
+cartridge.init           0800                  
+char_offset              1700              (R )
+charset                  122f              (R )
+clear_pointer            0ba4              (R )
+colon_off                1730                  
+COLOR_BACKGROUND         00c0              (R )
+COLOR_BLUE               0080              (R )
+COLOR_GREEN              0000              (R )
+COLOR_RED                0040              (R )
+COLOUR_BACKGROUND        00c0                  
+COLOUR_BLUE              0080                  
+COLOUR_GREEN             0000                  
+COLOUR_RES               0040                  
+d_off                    1790                  
+DEBUG                    0001              (R )
+doedot_off               1768                  
+dollar_off               1710                  
+dot_off                  1738                  
+draw_pointer             0b81              (R )
+e_off                    1794                  
+endless                  0b73              (R )
+equal_off                1774                  
+excl_off                 1704                  
+exit_menuloop1b          09aa              (R )
+f_off                    1798                  
+fill1                    0bfb              (R )
+fill1a                   0c00                  
+fill2                    0c05              (R )
+fill3                    0c0a              (R )
+fill_area                0815              (R )
+fill_line                0829              (R )
+fill_row                 0825              (R )
+g_off                    179c                  
+game_size                0040                  
+get_joystick             0bc7              (R )
+get_joystick_no_wait     0be2              (R )
+greater_off              1778                  
+h_off                    17a0                  
+hash_off                 170c                  
+i_off                    17a4                  
+inc_one_row              08d6              (R )
+INCLUDE_DEPRECATED       0000 ????         (R )
+j0                       0a95              (R )
+j1                       0aaf              (R )
+j2                       0acb              (R )
+j3                       0af0              (R )
+j4                       0b15              (R )
+j_off                    17a8                  
+joy_backward             0004              (R )
+joy_forward              0008              (R )
+joy_left                 0002              (R )
+joy_pull                 0040                  
+joy_push                 0080              (R )
+joy_right                0001              (R )
+joy_rot_left             0020                  
+joy_rot_right            0010                  
+joystick_delay           000a              (R )
+k_off                    17ac                  
+l_off                    17b0                  
+less_off                 1770                  
+little_loop              1c64              (R )
+little_loop_end          1cae              (R )
+m_off                    17b4                  
+max_x_text_pos           0060                  
+menu1                    0c0f              (R )
+menu_area1_color         00c0              (R )
+menu_area1_x             0025              (R )
+menu_area1_x2            0041              (R )
+menu_area1_y             0000              (R )
+menu_area1_y2            0010              (R )
+menu_area1a_color        00c0              (R )
+menu_area1a_x            0028              (R )
+menu_area1a_x2           003e              (R )
+menu_area1a_y            0011              (R )
+menu_area1a_y2           001b              (R )
+menu_area2_color         00c0              (R )
+menu_area2_x             003f              (R )
+menu_area2_x2            0027              (R )
+menu_area2_y             0014              (R )
+menu_area2_y2            0014              (R )
+menu_area3_color         0020              (R )
+menu_area3_x             003c              (R )
+menu_area3_x2            002a              (R )
+menu_area3_y             0029              (R )
+menu_area3_y2            000f              (R )
+menu_clear               0938              (R )
+menu_delay               0096              (R )
+menu_delay2              00fa              (R )
+menu_endless             0812                  
+menu_loop1               096d              (R )
+menu_loop1a              09c8              (R )
+menu_loop1b              098f              (R )
+menu_loop1bb             099c              (R )
+menu_main                080d              (R )
+menu_picture             09de              (R )
+menu_pointer_start_x     0000              (R )
+menu_row_height          0006                  
+menu_text1               1800              (R )
+menu_text1_start_x       0008              (R )
+menu_text1_start_y       0008              (R )
+menu_text1a              1809              (R )
+menu_text2               1812              (R )
+menu_text3               181b              (R )
+menu_text4               1829              (R )
+menu_text4a              1839              (R )
+menu_text5               1848              (R )
+menu_text5a              1858              (R )
+menu_text6               186a              (R )
+minus_off                1734                  
+move1                    2807                  
+move2                    2808                  
+move3                    2809                  
+music_counter            2801                  
+music_note               2802                  
+music_pattern            2804                  
+music_timer              2800              (R )
+n_off                    17b8                  
+next_col                 08e1              (R )
+next_page                0a34              (R )
+next_pixel               0851              (R )
+no_row_inc               08dc              (R )
+NoNo_PortSave            0000 ????         (R )
+o_off                    17bc                  
+p_off                    17c0                  
+paint_picture            1c3d              (R )
+paint_picture_clip       1c34                  
+paint_picture_in         1c46              (R )
+para_close_off           1724                  
+para_open_off            1720                  
+percent_off              1714                  
+plot_fast_for_paint_picture 1c0d              (R )
+plus_off                 172c                  
+pointer_clear            187a              (R )
+pointer_pos              2809              (R )
+pointer_text             1878              (R )
+PORT_5_COPY              0008              (R )
+q_off                    17c4                  
+qoute_off                1708                  
+quest_off                177c                  
+R0                       0000              (R )
+R1                       0001              (R )
+R10                      000a                  
+R11                      000b                  
+R2                       0002              (R )
+R3                       0003              (R )
+R4                       0004              (R )
+R5                       0005              (R )
+R6                       0006              (R )
+R7                       0007              (R )
+R8                       0000 ????             
+r_off                    17c8                  
+ram                      2800                  
+repeat                   2806                  
+s_off                    17cc                  
+save_clear_palette       1d6b                  
+save_clear_palette_loop  1d73              (R )
+save_clear_screen        1cea              (R )
+save_clear_screen_line_loop 1cf2              (R )
+save_clear_screen_loop   1cf4              (R )
+semicol_off              176c                  
+set_palette              1ba1                  
+signature                1dc5                  
+single_qoute_off         171c                  
+slash_off                173c                  
+space_off                1700                  
+STANDALONE               0000                  
+start_game               0b18              (R )
+t_off                    17d0                  
+text_end                 0930              (R )
+text_out_upper           0903              (R )
+text_print               0a51              (R )
+textloop                 090b              (R )
+TEXTWRAP_ON              0000 ????         (R )
+u_off                    17d4                  
+undsc_off                17ec                  
+USE_MEM_STACK            0000 ????         (R )
+user_input               0a83              (R )
+v_off                    17d8                  
+VERSION_CHANNELF         0065                  
+VERSION_VES              0065                  
+w_off                    17dc                  
+wait.4.controller.input  0bcd              (R )
+wait.4.controller.input.end 0bd9              (R )
+wait.4.controller.input2 0be8                  
+wait.4.controller.input2.end 0bf2              (R )
+wait_a_while             0961              (R )
+wait_a_while_joy         0983              (R )
+wait_for_interrupt       1cc0                  
+wait_for_interrupt_again 1ccb              (R )
+wait_for_interrupt_loop  1ccf              (R )
+wait_short               09bc              (R )
+x_off                    17e0                  
+y_off                    17e4                  
+z_off                    17e8                  
+--- End of Symbol List.

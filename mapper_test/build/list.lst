@@ -1,0 +1,1359 @@
+------- FILE mapper_test.asm LEVEL 1 PASS 3
+      1  0afa ????						; TRSIs Channel F Cartridge Demo
+      2  0afa ????						; Displays a logo with a walking bar
+      3  0afa ????
+      4  0afa ????				      processor	f8
+      5  0afa ????
+      6  0afa ????						;===========================================================================
+      7  0afa ????						; Configuration
+      8  0afa ????						;===========================================================================
+      9  0afa ????
+     10  0afa ????	       00 40	   game_size  =	64	; game size in kilobytes
+     11  0afa ????
+     12  0afa ????
+     13  0afa ????
+     14  0afa ????				      IFCONST	STANDALONE
+     15  0afa ????
+     16  0afa ????
+     17  0afa ????						;===========================================================================
+     18  0afa ????						; VES Header
+     19  0afa ????						;===========================================================================
+     20  0afa ????						;===========================================================================
+     21  0afa ????						; Program Entry
+     22  0afa ????						;===========================================================================
+     23  0afa ????
+     24  0afa ????						;---------------------------------------------------------------------------
+     25  0afa ????						; Cartridge Initalization unsing macros from ves.h
+     26  0afa ????						;---------------------------------------------------------------------------
+     27  0afa ????
+     28  0800					      org	$800
+     29  0800
+     30  0800				   cartridge.init
+     31  0800							; initalize the system
+      0  0800					      CARTRIDGE_START
+      1  0800		       55 00		      .byte.b	$55, $00
+      0  0802					      CARTRIDGE_INIT
+      1  0802
+      2  0802		       70		      lis	0
+      3  0803		       b1		      outs	1
+      4  0804		       b4		      outs	4
+      5  0805		       b5		      outs	5
+      6  0806		       b0		      outs	0
+      7  0807
+      8  0807
+      9  0807		       64		      lisu	4
+     10  0808		       68		      lisl	0
+     11  0809		       5c		      lr	S, A
+     34  080a		       29 08 0d 	      jmp	mapper_main
+     35  080d
+------- FILE register.inc LEVEL 2 PASS 3
+      0  080d					      include	"register.inc"
+      1  080d
+      2  080d		       00 00	   R0	      =	0
+      3  080d		       00 01	   R1	      =	1
+      4  080d		       00 02	   R2	      =	2
+      5  080d		       00 03	   R3	      =	3
+      6  080d		       00 04	   R4	      =	4
+      7  080d		       00 05	   R5	      =	5
+      8  080d		       00 06	   R6	      =	6
+      9  080d		       00 07	   R7	      =	7
+     10  080d		       00 00	   R8	      =	NoNo_PortSave
+     11  080d		       00 0a	   R10	      =	10
+     12  080d		       00 0b	   R11	      =	11
+     13  080d
+------- FILE mapper_test.asm
+     37  080d
+     38  080d				   mapper_main
+     39  080d
+      0  080d					      INIT_ISAR		; Setup Stackpointer
+      0  080d					      SETISAR	$3f
+      1  080d		       67		      lisu	[[$3f] >> 3]
+      2  080e		       6f		      lisl	[[$3f] & %111]
+      2  080f		       20 3a		      li	$3a
+      3  0811		       58		      lr	PORT_5_COPY,a
+     41  0812				   draw_line1
+     42  0812		       20 14		      li	20
+     43  0814		       52		      lr	R2,a
+     44  0815				   line1a
+     45  0815		       20 1e		      li	30
+     46  0817		       53		      lr	R3,a
+     47  0818		       20 10		      li	$10
+     48  081a		       51		      lr	R1,a
+     49  081b				   line1
+      0  081b					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+      1  081b
+      2  081b		       41		      lr	A, R1
+      3  081c		       b1		      outs	1
+      4  081d
+      5  081d
+      6  081d		       74		      lis	4
+      7  081e		       c2		      as	R2
+      8  081f		       18		      com
+      9  0820		       b4		      outs	4
+     10  0821
+     11  0821		       1a		      di
+     12  0822		       48		      lr	a,PORT_5_COPY
+     13  0823		       21 c0		      ni	$c0
+     14  0825		       58		      lr	PORT_5_COPY,a
+     15  0826
+     16  0826		       74		      lis	4
+     17  0827		       c3		      as	R3
+     18  0828		       18		      com
+     19  0829		       21 3f		      ni	$3f
+     20  082b		       e8		      xs	PORT_5_COPY
+     21  082c		       58		      lr	PORT_5_COPY,a
+     22  082d		       b5		      outs	5
+     23  082e		       1b		      ei
+     24  082f
+     25  082f
+     26  082f		       76		      lis	6
+     27  0830		       15		      sl	4
+     28  0831		       b0		      outs	0
+     29  0832		       13		      sl	1
+     30  0833		       b0		      outs	0
+     31  0834
+      0  0834					      plotwait
+      1  0834		       76		      lis	6
+      2  0835				   .Delayplotwait
+      3  0835		       24 ff		      ai	$ff
+      4  0837		       94 fd		      bnz	.Delayplotwait
+     52  0839		       33		      ds	R3
+     53  083a		       94 e0		      bnz	line1
+     54  083c		       32		      ds	R2
+     55  083d		       94 d7		      bnz	line1a
+     56  083f
+     57  083f
+     58  083f				   draw_line3
+     59  083f		       20 14		      li	20
+     60  0841		       52		      lr	R2,a
+     61  0842				   line3a
+     62  0842		       20 1e		      li	30
+     63  0844		       53		      lr	R3,a
+     64  0845		       20 40		      li	$40
+     65  0847		       51		      lr	R1,a
+     66  0848				   line3
+      0  0848					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+      1  0848
+      2  0848		       41		      lr	A, R1
+      3  0849		       b1		      outs	1
+      4  084a
+      5  084a
+      6  084a		       74		      lis	4
+      7  084b		       c2		      as	R2
+      8  084c		       18		      com
+      9  084d		       b4		      outs	4
+     10  084e
+     11  084e		       1a		      di
+     12  084f		       48		      lr	a,PORT_5_COPY
+     13  0850		       21 c0		      ni	$c0
+     14  0852		       58		      lr	PORT_5_COPY,a
+     15  0853
+     16  0853		       74		      lis	4
+     17  0854		       c3		      as	R3
+     18  0855		       18		      com
+     19  0856		       21 3f		      ni	$3f
+     20  0858		       e8		      xs	PORT_5_COPY
+     21  0859		       58		      lr	PORT_5_COPY,a
+     22  085a		       b5		      outs	5
+     23  085b		       1b		      ei
+     24  085c
+     25  085c
+     26  085c		       76		      lis	6
+     27  085d		       15		      sl	4
+     28  085e		       b0		      outs	0
+     29  085f		       13		      sl	1
+     30  0860		       b0		      outs	0
+     31  0861
+      0  0861					      plotwait
+      1  0861		       76		      lis	6
+      2  0862				   .Delayplotwait
+      3  0862		       24 ff		      ai	$ff
+      4  0864		       94 fd		      bnz	.Delayplotwait
+     69  0866		       33		      ds	R3
+     70  0867		       94 e0		      bnz	line3
+     71  0869		       32		      ds	R2
+     72  086a		       94 d7		      bnz	line3a
+     73  086c
+     74  086c
+     75  086c		       70		      clr
+     76  086d		       58		      lr	PORT_5_COPY,a
+     77  086e
+     78  086e				   draw_line2
+     79  086e		       20 1e		      li	30
+     80  0870		       52		      lr	R2,a
+     81  0871		       20 1e		      li	30
+     82  0873		       53		      lr	R3,a
+     83  0874		       20 10		      li	$10
+     84  0876		       51		      lr	R1,a
+     85  0877				   line2
+      0  0877					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+      1  0877
+      2  0877		       41		      lr	A, R1
+      3  0878		       b1		      outs	1
+      4  0879
+      5  0879
+      6  0879		       74		      lis	4
+      7  087a		       c2		      as	R2
+      8  087b		       18		      com
+      9  087c		       b4		      outs	4
+     10  087d
+     11  087d		       1a		      di
+     12  087e		       48		      lr	a,PORT_5_COPY
+     13  087f		       21 c0		      ni	$c0
+     14  0881		       58		      lr	PORT_5_COPY,a
+     15  0882
+     16  0882		       74		      lis	4
+     17  0883		       c3		      as	R3
+     18  0884		       18		      com
+     19  0885		       21 3f		      ni	$3f
+     20  0887		       e8		      xs	PORT_5_COPY
+     21  0888		       58		      lr	PORT_5_COPY,a
+     22  0889		       b5		      outs	5
+     23  088a		       1b		      ei
+     24  088b
+     25  088b
+     26  088b		       76		      lis	6
+     27  088c		       15		      sl	4
+     28  088d		       b0		      outs	0
+     29  088e		       13		      sl	1
+     30  088f		       b0		      outs	0
+     31  0890
+      0  0890					      plotwait
+      1  0890		       76		      lis	6
+      2  0891				   .Delayplotwait
+      3  0891		       24 ff		      ai	$ff
+      4  0893		       94 fd		      bnz	.Delayplotwait
+     88  0895		       33		      ds	R3
+     89  0896		       94 e0		      bnz	line2
+     90  0898
+     91  0898		       29 08 12 	      jmp	draw_line1
+     92  089b
+     93  089b
+     94  089b				   mapper_endless
+     95  089b
+     96  089b		       20 00		      li	$00	; map $10000 to $C000
+     97  089d		       bc		      outs	$0c
+     98  089e		       2a c0 00 	      dci	$c000
+     99  08a1		       16		      lm
+    100  08a2		       16		      lm
+    101  08a3
+    102  08a3		       20 80		      li	$80	; and back
+    103  08a5		       bc		      outs	$0c
+    104  08a6		       16		      lm
+    105  08a7		       16		      lm
+    106  08a8
+    107  08a8
+    108  08a8		       20 02		      li	$02	; map $12000 to $C000
+    109  08aa		       bc		      outs	$0c
+    110  08ab		       16		      lm
+    111  08ac		       16		      lm
+    112  08ad
+    113  08ad
+    114  08ad		       20 12		      li	$12	; map $12000 to $D000
+    115  08af		       bc		      outs	$0c
+    116  08b0		       2a d0 00 	      dci	$d000
+    117  08b3		       16		      lm
+    118  08b4		       16		      lm
+    119  08b5
+    120  08b5		       20 13		      li	$13	; map $13000 to $D000
+    121  08b7		       bc		      outs	$0c
+    122  08b8		       2a d0 00 	      dci	$d000
+    123  08bb		       16		      lm
+    124  08bc		       16		      lm
+    125  08bd
+    126  08bd		       20 90		      li	$90	; and back
+    127  08bf		       bc		      outs	$0c
+    128  08c0		       16		      lm
+    129  08c1		       16		      lm
+    130  08c2
+    131  08c2
+    132  08c2
+    133  08c2		       29 08 9b 	      jmp	mapper_endless
+    134  08c5
+    135  08c5
+    136  08c5					      ENDIF
+    137  08c5
+    138  08c5
+    139  08c5
+    140  08c5							;===========================================================================
+    141  08c5							; Signature
+    142  08c5							;===========================================================================
+    143  08c5
+    144  08c5					      IFCONST	STANDALONE
+    145  08c5
+------- FILE Ves.h LEVEL 2 PASS 3
+      0  08c5					      include	"Ves.h"
+      1  08c5							; VES.H
+      2  08c5							; Fairchild Channel F Header
+      3  08c5							; Version 1.01, 2/NOVEMBER/2004
+      4  08c5
+      5  08c5		       00 65	   VERSION_CHANNELF =	101
+      6  08c5		       00 65	   VERSION_VES =	101
+      7  08c5
+      8  08c5							; THIS IS A PRELIMINARY RELEASE OF *THE* "STANDARD" VES.H
+      9  08c5							; THIS FILE IS EXPLICITLY SUPPORTED AS A DASM-PREFERRED COMPANION FILE
+     10  08c5							; PLEASE DO *NOT* REDISTRIBUTE THIS FILE!
+     11  08c5							;
+     12  08c5							; This file defines hardware registers and memory mapping for the
+     13  08c5							; Fairchild Channel-F. It is distributed as a companion machine-specific support package
+     14  08c5							; for the DASM compiler. Updates to this file, DASM, and associated tools are
+     15  08c5							; available at at http://www.atari2600.org/dasm
+     16  08c5							;
+     17  08c5							; Many thanks to the original author(s) of this file, and to everyone who has
+     18  08c5							; contributed to understanding the Channel-F.	If you take issue with the
+     19  08c5							; contents, or naming of registers, please write to me (atari2600@taswegian.com)
+     20  08c5							; with your views.  Please contribute, if you think you can improve this
+     21  08c5							; file!
+     22  08c5							;
+     23  08c5							; Latest Revisions...
+     24  08c5							; 1.01   2/NOV/2004	Kevin Lipe's version (combined macro/header)
+     25  08c5							;			renamed to VES.H
+     26  08c5							;			alternates provided for deprecated equates
+     27  08c5							;			ALL hardware/BIOS equates now in uppercase and prefixed
+     28  08c5							; 1.00  31/OCT/2004	- initial release
+     29  08c5
+     30  08c5
+     31  08c5
+     32  08c5							; Please contribute Channel-F header code to atari2600@taswegian.com
+     33  08c5
+     34  08c5
+     35  08c5
+     36  08c5							;INCLUDE_DEPRECATED		     ; remove to DISABLE deprecated equates
+     37  08c5
+     38  08c5
+     39  08c5							;-------------------------------------------------------------------------------
+     40  08c5							; BIOS Calls
+     41  08c5							;------------------------
+     42  08c5
+     43  08c5		       00 d0	   BIOS_CLEAR_SCREEN =	$00d0	; uses r31
+     44  08c5		       00 8f	   BIOS_DELAY =	$008f
+     45  08c5		       01 07	   BIOS_PUSH_K =	$0107	; used to allow more subroutine stack space
+     46  08c5		       01 1e	   BIOS_POP_K =	$011e
+     47  08c5		       06 79	   BIOS_DRAW_CHARACTER =	$0679
+     48  08c5
+     49  08c5							;-------------------------------------------------------------------------------
+     50  08c5							; Colors
+     51  08c5
+     52  08c5		       00 40	   COLOR_RED  =	$40
+     53  08c5		       00 80	   COLOR_BLUE =	$80
+     54  08c5		       00 00	   COLOR_GREEN =	$00
+     55  08c5		       00 c0	   COLOR_BACKGROUND =	$C0
+     56  08c5
+     57  08c5							; Alternate (European) spellings...
+     58  08c5
+     59  08c5		       00 40	   COLOUR_RES =	COLOR_RED
+     60  08c5		       00 80	   COLOUR_BLUE =	COLOR_BLUE
+     61  08c5		       00 00	   COLOUR_GREEN =	COLOR_GREEN
+     62  08c5		       00 c0	   COLOUR_BACKGROUND =	COLOR_BACKGROUND
+     63  08c5
+     64  08c5							;-------------------------------------------------------------------------------
+     65  08c5							; DEPRECATED equates.
+     66  08c5							; These present to be compatible with existing equate usage.  
+     67  08c5							; DO NOT USE THESE IN NEW CODE -- WE WANT TO GET RID OF THEM!
+     68  08c5
+     69  08c5				  -	      IFCONST	INCLUDE_DEPRECATED
+     70  08c5				  -
+     71  08c5				  -clrscrn    =	BIOS_CLEAR_SCREEN	; DEPRECATED!
+     72  08c5				  -delay      =	BIOS_DELAY	; DEPRECATED!
+     73  08c5				  -pushk      =	BIOS_PUSH_K	; DEPRECATED!
+     74  08c5				  -popk       =	BIOS_POP_K	; DEPRECATED!
+     75  08c5				  -drawchar   =	BIOS_DRAW_CHARACTER	; DEPRECATED!
+     76  08c5				  -
+     77  08c5				  -red	      =	COLOR_RED	; DEPRECATED!
+     78  08c5				  -blue       =	COLOR_BLUE	; DEPRECATED
+     79  08c5				  -green      =	COLOR_GREEN	; DEPRECATED
+     80  08c5				  -bkg	      =	COLOR_BACKGROUND	; DEPRECATED
+     81  08c5				  -
+     82  08c5					      ENDIF
+     83  08c5
+     84  08c5							;------------------------
+     85  08c5							; Schach RAM
+     86  08c5							;------------------------
+     87  08c5		       28 00	   ram	      =	$2800	;location of RAM available in Schach cartridge
+     88  08c5
+     89  08c5							;===================================================================
+     90  08c5							; M A C R O S
+     91  08c5							;===================================================================
+     92  08c5
+     93  08c5							;-------------------------
+     94  08c5							; CARTRIDGE_START
+     95  08c5							; Original Author: Sean Riddle
+     96  08c5							; Inserts the $55 that signals a valid Channel F cartridge and an
+     97  08c5							; unused byte, which places the VES at the cartridge entry point, $802.
+     98  08c5
+     99  08c5					      MAC	cartridge_start
+    100  08c5					      .byte	$55, $00	; valid cart indicator, unused byte
+    101  08c5					      ENDM
+    102  08c5
+    103  08c5							;-------------------------
+    104  08c5							; CARTRIDGE_INIT
+    105  08c5							; Original Author: Sean Riddle
+    106  08c5							; Initalizes the hardware and clears the complement flag.
+    107  08c5
+    108  08c5					      MAC	cartridge_init
+    109  08c5							; initalize the hardware
+    110  08c5					      lis	0
+    111  08c5					      outs	1
+    112  08c5					      outs	4
+    113  08c5					      outs	5
+    114  08c5					      outs	0
+    115  08c5
+    116  08c5							; clear the complement flag (r32)
+    117  08c5					      lisu	4
+    118  08c5					      lisl	0
+    119  08c5					      lr	S, A
+    120  08c5					      ENDM
+    121  08c5
+    122  08c5							;-------------------------
+    123  08c5							; PROMPTS_NO_T
+    124  08c5							; Original Author: Sean Riddle
+    125  08c5							; This code functions the same as the "prompts" section of the BIOS,
+    126  08c5							; but this code doesn't have a "T?" prompt, so it's useful in games that
+    127  08c5							; don't have time limits or settings.
+    128  08c5
+    129  08c5					      MAC	prompts_not
+    130  08c5				   prompts    SUBROUTINE
+    131  08c5					      LR	K,P	; 
+    132  08c5					      PI	pushk	; 
+    133  08c5				   .prompts2  LI	$85	; red 5 (S)
+    134  08c5					      LR	$0,A	; 
+    135  08c5					      PI	prompt	; 
+    136  08c5					      LR	A,$4	; 
+    137  08c5					      CI	$08	; is it button 4, Start?
+    138  08c5					      BF	$4,.notbut4	; no, check others
+    139  08c5				   .notbut2
+    140  08c5					      PI	popk	; yes, return
+    141  08c5					      PK		; 
+    142  08c5
+    143  08c5				   .notbut4   CI	$02	; is it button 2, Mode?
+    144  08c5					      BF	$4,.notbut2	; 
+    145  08c5					      LI	$8e	; red M
+    146  08c5					      LR	$0,A	; 
+    147  08c5					      PI	prompt	; 
+    148  08c5					      LISU	3	; 
+    149  08c5					      LISL	6	; 
+    150  08c5					      LR	A,(IS)	; 
+    151  08c5					      as	4	;add the mode to the game #
+    152  08c5					      LR	(IS),A	; 
+    153  08c5					      BF	$0,.prompts2	; 
+    154  08c5					      ENDM
+    155  08c5
+    156  08c5							;-------------------------
+    157  08c5							; SETISAR
+    158  08c5							; Original Author: Blackbird
+    159  08c5							; Sets the ISAR to a register number, using lisu and lisl
+    160  08c5
+    161  08c5					      MAC	setisar
+    162  08c5					      lisu	[[{1}] >> 3]
+    163  08c5					      lisl	[[{1}] & %111]
+    164  08c5					      ENDM
+    165  08c5							;-------------------------------------------------------------------------------
+    166  08c5							; The following required for back-compatibility with code which does not use
+    167  08c5							; segments.
+    168  08c5
+    169  08c5					      SEG
+    170  08c5
+    171  08c5							; EOF
+------- FILE mapper_test.asm
+------- FILE save_jsr.inc LEVEL 2 PASS 3
+      0  08c5					      include	"save_jsr.inc"
+      1  08c5
+      2  08c5							;USE_MEM_STACK = 1    ; uncomment this to use Stck in memory, instead of ISAR
+      3  08c5
+      4  08c5					      MAC	jsr
+      5  08c5					      di
+      6  08c5					      pi	{1}
+      7  08c5					      ei
+      8  08c5					      ENDM
+      9  08c5
+     10  08c5				  -	      IFCONST	USE_MEM_STACK
+     30  08c5				  -	      ENDM
+     31  08c5				  -
+     53  08c5				  -	      ENDM
+     54  08c5				  -
+     55  08c5					      ELSE
+     56  08c5					      MAC	subfunc_no_ei
+     57  08c5					      lr	k,pc1
+     58  08c5					      lr	a,ku
+     59  08c5					      lr	d,a	; (ISAR--) = a
+     60  08c5					      lr	a,kl
+     61  08c5					      lr	d,a	; (ISAR--) = a
+     62  08c5					      ENDM
+     63  08c5
+     64  08c5					      MAC	subfunc
+     65  08c5					      SUBFUNC_NO_EI
+     66  08c5					      ei
+     67  08c5					      ENDM
+     68  08c5
+     69  08c5					      MAC	rts
+     70  08c5					      di
+     71  08c5					      lr	a,i	; only ISAR++
+     72  08c5					      lr	a,i	; a = (ISAR++)
+     73  08c5					      lr	kl,a
+     74  08c5					      lr	a,s	; a = (ISAR)
+     75  08c5					      lr	ku,a
+     76  08c5					      lr	pc1,k
+     77  08c5					      pop
+     78  08c5					      ENDM
+     79  08c5					      ENDIF
+     80  08c5
+     81  08c5
+     82  08c5
+     83  08c5					      MAC	init_isar
+     84  08c5					      SETISAR	$3f	;init stack
+     85  08c5					      li	$3a
+     86  08c5					      lr	PORT_5_COPY,a
+     87  08c5					      ENDM
+------- FILE mapper_test.asm
+------- FILE mem.inc LEVEL 2 PASS 3
+      0  08c5					      include	"mem.inc"
+      1  08c5							; --------------------------------------------------------------------------------
+      2  08c5							; Memory definitions
+      3  08c5							; --------------------------------------------------------------------------------
+      4  08c5
+      5  08c5
+      6  08c5		       28 00	   music_timer =	$2800
+      7  08c5		       28 01	   music_counter =	$2801	; used in IRQ routine
+      8  08c5		       28 02	   music_note =	$2802	; pointer to musicdata , used in IRQ routine
+      9  08c5
+     10  08c5		       28 04	   music_pattern =	$2804	;
+     11  08c5
+     12  08c5		       28 06	   repeat     =	$2806	; used in bareffect and mainloop
+     13  08c5		       28 07	   move1      =	$2807	; used in halloween + invaders
+     14  08c5		       28 08	   move2      =	$2808	; used in halloween + invaders
+     15  08c5		       28 09	   move3      =	$2809	; used in invaders
+     16  08c5
+     17  08c5		       00 08	   PORT_5_COPY =	8	;register 8
+------- FILE mapper_test.asm
+------- FILE plot.inc LEVEL 2 PASS 3
+      0  08c5					      include	"plot.inc"
+      1  08c5							;---------------;
+      2  08c5							; Plot Function ;
+      3  08c5							;---------------;
+      4  08c5
+      5  08c5							; plot out a single point on the screen
+      6  08c5							; uses three registers as "arguments"
+      7  08c5							; r1 = color
+      8  08c5							; r2 = x (to screen) (0-127)
+      9  08c5							; r3 = y (to screen) (0-63)
+     10  08c5							; Including parts outside the screen
+     11  08c5							;------------------------
+     12  08c5							; Valid colors
+     13  08c5							;------------------------
+     14  08c5							; green	= $00 (%00000000)
+     15  08c5							; red	= $40 (%01000000)
+     16  08c5							; blue	= $80 (%10000000)
+     17  08c5							; bkg	= $C0 (%11000000)
+     18  08c5							;------------------------
+     19  08c5
+     20  08c5
+     21  08c5					      MAC	plot_fast
+     22  08c5							; set the color using r1
+     23  08c5					      lr	A, {1}
+     24  08c5					      outs	1	; Color is set by bit 6 and 7 only
+     25  08c5
+     26  08c5							; set the column using r2
+     27  08c5					      lis	4
+     28  08c5					      as	{2}	; adjust the x coordinate
+     29  08c5					      com
+     30  08c5					      outs	4	; place inverted coordinate for x on port 4 (bit 7 not used)
+     31  08c5
+     32  08c5							; set the row using r3
+     33  08c5					      lis	4
+     34  08c5					      as	{3}	; adjust the y coordinate
+     35  08c5					      com
+     36  08c5					      outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound)
+     37  08c5
+     38  08c5							; transfer data to the screen memory by toggling ARM
+     39  08c5					      lis	6
+     40  08c5					      sl	4
+     41  08c5					      outs	0	; %01100000, no controller inputs, set b5 ARM to 1
+     42  08c5					      sl	1
+     43  08c5					      outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1
+     44  08c5
+     45  08c5					      ENDM		; {1}=color, {2}=x, {3}=y
+     46  08c5
+     47  08c5					      MAC	plot_fast_save
+     48  08c5							; set the color using r1
+     49  08c5					      lr	A, {1}
+     50  08c5					      outs	1	; Color is set by bit 6 and 7 only
+     51  08c5
+     52  08c5							; set the column using r2
+     53  08c5					      lis	4
+     54  08c5					      as	{2}	; adjust the x coordinate
+     55  08c5					      com
+     56  08c5					      outs	4	; place inverted coordinate for x on port 4 (bit 7 not used)
+     57  08c5
+     58  08c5					      di
+     59  08c5					      lr	a,{4}
+     60  08c5					      ni	$c0
+     61  08c5					      lr	{4},a
+     62  08c5							; set the row using r3
+     63  08c5					      lis	4
+     64  08c5					      as	{3}	; adjust the y coordinate
+     65  08c5					      com
+     66  08c5					      ni	$3f	; remove sound higher-bits
+     67  08c5					      xs	{4}	; put into shadow register
+     68  08c5					      lr	{4},a
+     69  08c5					      outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound)
+     70  08c5					      ei
+     71  08c5
+     72  08c5							; transfer data to the screen memory by toggling ARM
+     73  08c5					      lis	6
+     74  08c5					      sl	4
+     75  08c5					      outs	0	; %01100000, no controller inputs, set b5 ARM to 1
+     76  08c5					      sl	1
+     77  08c5					      outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1
+     78  08c5
+     79  08c5					      ENDM		; {1}=color, {2}=x, {3}=y {4}=shadow holds Soundbits
+     80  08c5
+     81  08c5					      MAC	plotwait
+     82  08c5					      lis	6	; Small delay
+     83  08c5				   .Delayplotwait
+     84  08c5					      ai	$ff
+     85  08c5					      bnz	.Delayplotwait	; loop if not 0 (small delay)
+     86  08c5					      ENDM
+     87  08c5					      MAC	plotwait_short
+     88  08c5					      lis	1	; Small delay
+     89  08c5				   .Delayplotwait2
+     90  08c5					      ai	$ff
+     91  08c5					      bnz	.Delayplotwait2	; loop if not 0 (small delay)
+     92  08c5					      ENDM
+     93  08c5
+     94  08c5					      MAC	set_color
+     95  08c5							; (R1,R3)
+     96  08c5							; Awaits inverted palette in R1.
+     97  08c5							; $c0 = B/W
+     98  08c5							; $40 = Gray
+     99  08c5							; $80 = Light Blue
+    100  08c5							; $00 = Light green
+    101  08c5
+    102  08c5							; R7 trashed !
+    103  08c5
+    104  08c5							; and Row in R3
+    105  08c5
+    106  08c5					      li	$7a	; Load 122 as X Position in R2
+    107  08c5					      lr	R2,A
+    108  08c5					      lr	R7,a
+    109  08c5					      lr	a,R1
+    110  08c5					      ci	$80
+    111  08c5					      bnz	.no_change_order
+    112  08c5							;change order to set color, so BW race condition
+    113  08c5					      li	$40
+    114  08c5					      lr	R1,a
+    115  08c5					      ds	R2
+    116  08c5					      jmp	.change_order
+    117  08c5				   .no_change_order
+    118  08c5					      ds	R7
+    119  08c5				   .change_order
+    120  08c5					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+    121  08c5					      plotwait
+    122  08c5					      lr	a,R1	; Load color from R1 to A
+    123  08c5					      sl	1	; Shift left 1 bits
+    124  08c5					      lr	R1,a
+    125  08c5					      plot_fast_save	R1,R7,R3,PORT_5_COPY
+    126  08c5					      plotwait
+    127  08c5					      ENDM
+    128  08c5
+    129  08c5
+    130  08c5							; Awaits pointer to inverted palette in DC0
+    131  08c5				   set_palette
+    132  08c5
+      0  08c5					      SUBFUNC
+      0  08c5					      SUBFUNC_NO_EI
+      1  08c5		       08		      lr	k,pc1
+      2  08c6		       00		      lr	a,ku
+      3  08c7		       5e		      lr	d,a
+      4  08c8		       01		      lr	a,kl
+      5  08c9		       5e		      lr	d,a
+      2  08ca		       1b		      ei
+    134  08cb
+    135  08cb		       70		      clr		; start at row 0
+    136  08cc		       53		      lr	R3,A
+    137  08cd		       20 01		      li	1	; for incrementing
+    138  08cf		       50		      lr	R0,a
+    139  08d0
+    140  08d0				   .next_pal_row
+    141  08d0							; set the color using r1
+    142  08d0		       16		      lm
+    143  08d1		       51		      lr	R1,a	; store it in r1
+      0  08d2					      set_color
+      1  08d2
+      2  08d2
+      3  08d2
+      4  08d2
+      5  08d2
+      6  08d2
+      7  08d2
+      8  08d2
+      9  08d2
+     10  08d2
+     11  08d2
+     12  08d2		       20 7a		      li	$7a
+     13  08d4		       52		      lr	R2,A
+     14  08d5		       57		      lr	R7,a
+     15  08d6		       41		      lr	a,R1
+     16  08d7		       25 80		      ci	$80
+     17  08d9		       94 08		      bnz	.no_change_order
+     18  08db
+     19  08db		       20 40		      li	$40
+     20  08dd		       51		      lr	R1,a
+     21  08de		       32		      ds	R2
+     22  08df		       29 08 e3 	      jmp	.change_order
+     23  08e2				   .no_change_order
+     24  08e2		       37		      ds	R7
+     25  08e3				   .change_order
+      0  08e3					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+      1  08e3
+      2  08e3		       41		      lr	A, R1
+      3  08e4		       b1		      outs	1
+      4  08e5
+      5  08e5
+      6  08e5		       74		      lis	4
+      7  08e6		       c2		      as	R2
+      8  08e7		       18		      com
+      9  08e8		       b4		      outs	4
+     10  08e9
+     11  08e9		       1a		      di
+     12  08ea		       48		      lr	a,PORT_5_COPY
+     13  08eb		       21 c0		      ni	$c0
+     14  08ed		       58		      lr	PORT_5_COPY,a
+     15  08ee
+     16  08ee		       74		      lis	4
+     17  08ef		       c3		      as	R3
+     18  08f0		       18		      com
+     19  08f1		       21 3f		      ni	$3f
+     20  08f3		       e8		      xs	PORT_5_COPY
+     21  08f4		       58		      lr	PORT_5_COPY,a
+     22  08f5		       b5		      outs	5
+     23  08f6		       1b		      ei
+     24  08f7
+     25  08f7
+     26  08f7		       76		      lis	6
+     27  08f8		       15		      sl	4
+     28  08f9		       b0		      outs	0
+     29  08fa		       13		      sl	1
+     30  08fb		       b0		      outs	0
+     31  08fc
+      0  08fc					      plotwait
+      1  08fc		       76		      lis	6
+      2  08fd				   .Delayplotwait
+      3  08fd		       24 ff		      ai	$ff
+      4  08ff		       94 fd		      bnz	.Delayplotwait
+     28  0901		       41		      lr	a,R1
+     29  0902		       13		      sl	1
+     30  0903		       51		      lr	R1,a
+      0  0904					      plot_fast_save	R1,R7,R3,PORT_5_COPY
+      1  0904
+      2  0904		       41		      lr	A, R1
+      3  0905		       b1		      outs	1
+      4  0906
+      5  0906
+      6  0906		       74		      lis	4
+      7  0907		       c7		      as	R7
+      8  0908		       18		      com
+      9  0909		       b4		      outs	4
+     10  090a
+     11  090a		       1a		      di
+     12  090b		       48		      lr	a,PORT_5_COPY
+     13  090c		       21 c0		      ni	$c0
+     14  090e		       58		      lr	PORT_5_COPY,a
+     15  090f
+     16  090f		       74		      lis	4
+     17  0910		       c3		      as	R3
+     18  0911		       18		      com
+     19  0912		       21 3f		      ni	$3f
+     20  0914		       e8		      xs	PORT_5_COPY
+     21  0915		       58		      lr	PORT_5_COPY,a
+     22  0916		       b5		      outs	5
+     23  0917		       1b		      ei
+     24  0918
+     25  0918
+     26  0918		       76		      lis	6
+     27  0919		       15		      sl	4
+     28  091a		       b0		      outs	0
+     29  091b		       13		      sl	1
+     30  091c		       b0		      outs	0
+     31  091d
+      0  091d					      plotwait
+      1  091d		       76		      lis	6
+      2  091e				   .Delayplotwait
+      3  091e		       24 ff		      ai	$ff
+      4  0920		       94 fd		      bnz	.Delayplotwait
+    145  0922							; add 1 to row
+    146  0922		       43		      lr	a,R3
+    147  0923		       c0		      as	0
+    148  0924		       53		      lr	R3,a
+    149  0925		       25 3a		      ci	58
+    150  0927		       94 a8		      bnz	.next_pal_row
+    151  0929
+      0  0929					      RTS
+      1  0929		       1a		      di
+      2  092a		       4d		      lr	a,i
+      3  092b		       4d		      lr	a,i
+      4  092c		       05		      lr	kl,a
+      5  092d		       4c		      lr	a,s
+      6  092e		       04		      lr	ku,a
+      7  092f		       09		      lr	pc1,k
+      8  0930		       1c		      pop
+    153  0931
+    154  0931
+    155  0931				   plot_fast_for_paint_picture
+      0  0931					      SUBFUNC
+      0  0931					      SUBFUNC_NO_EI
+      1  0931		       08		      lr	k,pc1
+      2  0932		       00		      lr	a,ku
+      3  0933		       5e		      lr	d,a
+      4  0934		       01		      lr	a,kl
+      5  0935		       5e		      lr	d,a
+      2  0936		       1b		      ei
+      0  0937					      plot_fast_save	1,2,3,PORT_5_COPY
+      1  0937
+      2  0937		       41		      lr	A, 1
+      3  0938		       b1		      outs	1
+      4  0939
+      5  0939
+      6  0939		       74		      lis	4
+      7  093a		       c2		      as	2
+      8  093b		       18		      com
+      9  093c		       b4		      outs	4
+     10  093d
+     11  093d		       1a		      di
+     12  093e		       48		      lr	a,PORT_5_COPY
+     13  093f		       21 c0		      ni	$c0
+     14  0941		       58		      lr	PORT_5_COPY,a
+     15  0942
+     16  0942		       74		      lis	4
+     17  0943		       c3		      as	3
+     18  0944		       18		      com
+     19  0945		       21 3f		      ni	$3f
+     20  0947		       e8		      xs	PORT_5_COPY
+     21  0948		       58		      lr	PORT_5_COPY,a
+     22  0949		       b5		      outs	5
+     23  094a		       1b		      ei
+     24  094b
+     25  094b
+     26  094b		       76		      lis	6
+     27  094c		       15		      sl	4
+     28  094d		       b0		      outs	0
+     29  094e		       13		      sl	1
+     30  094f		       b0		      outs	0
+     31  0950
+      0  0950					      RTS
+      1  0950		       1a		      di
+      2  0951		       4d		      lr	a,i
+      3  0952		       4d		      lr	a,i
+      4  0953		       05		      lr	kl,a
+      5  0954		       4c		      lr	a,s
+      6  0955		       04		      lr	ku,a
+      7  0956		       09		      lr	pc1,k
+      8  0957		       1c		      pop
+    159  0958
+    160  0958							; takes a pointer to the picture in DC0 and starting coloumn in R7 and starting row in R3
+    161  0958				   paint_picture_clip
+      0  0958					      SUBFUNC
+      0  0958					      SUBFUNC_NO_EI
+      1  0958		       08		      lr	k,pc1
+      2  0959		       00		      lr	a,ku
+      3  095a		       5e		      lr	d,a
+      4  095b		       01		      lr	a,kl
+      5  095c		       5e		      lr	d,a
+      2  095d		       1b		      ei
+    163  095e		       29 09 6a 	      jmp	paint_picture_in
+    164  0961
+    165  0961
+    166  0961							; takes a pointer to the picture in DC0 and starts at 0,0
+    167  0961
+    168  0961				   paint_picture
+      0  0961					      SUBFUNC
+      0  0961					      SUBFUNC_NO_EI
+      1  0961		       08		      lr	k,pc1
+      2  0962		       00		      lr	a,ku
+      3  0963		       5e		      lr	d,a
+      4  0964		       01		      lr	a,kl
+      5  0965		       5e		      lr	d,a
+      2  0966		       1b		      ei
+    170  0967		       70		      clr		;start y +x coordinate
+    171  0968		       53		      lr	R3,a
+    172  0969		       57		      lr	R7,a
+    173  096a
+    174  096a				   paint_picture_in
+    175  096a		       16		      lm
+    176  096b		       54		      lr	R4,a
+    177  096c		       16		      lm
+    178  096d		       55		      lr	R5,a
+    179  096e
+    180  096e				   big_loop
+    181  096e							;set the palette
+    182  096e		       20 79		      li	121
+    183  0970		       52		      lr	2,a
+    184  0971		       16		      lm
+    185  0972		       51		      lr	R1,a
+    186  0973		       56		      lr	R6,a
+      0  0974					      JSR	plot_fast_for_paint_picture
+      1  0974		       1a		      di
+      2  0975		       28 09 31 	      pi	plot_fast_for_paint_picture
+      3  0978		       1b		      ei
+    188  0979		       46		      lr	a,R6
+    189  097a							;sl 1
+    190  097a		       13		      sl	1
+    191  097b		       51		      lr	R1,a
+    192  097c		       20 7a		      li	122
+    193  097e		       52		      lr	R2,a
+      0  097f					      JSR	plot_fast_for_paint_picture
+      1  097f		       1a		      di
+      2  0980		       28 09 31 	      pi	plot_fast_for_paint_picture
+      3  0983		       1b		      ei
+    195  0984
+    196  0984							;send the data
+    197  0984		       44		      lr	a,R4
+    198  0985		       56		      lr	R6,a
+    199  0986		       47		      lr	a,R7	;start x coordinate
+    200  0987		       52		      lr	R2,a
+    201  0988				   little_loop
+    202  0988		       16		      lm
+    203  0989		       51		      lr	R1,a
+    204  098a
+      0  098a					      JSR	plot_fast_for_paint_picture
+      1  098a		       1a		      di
+      2  098b		       28 09 31 	      pi	plot_fast_for_paint_picture
+      3  098e		       1b		      ei
+    206  098f
+    207  098f
+    208  098f		       42		      lr	a,R2
+    209  0990		       24 01		      ai	1
+    210  0992		       52		      lr	R2,a
+    211  0993		       46		      lr	a,R6
+    212  0994		       24 ff		      ai	$ff
+    213  0996		       56		      lr	R6,a
+    214  0997		       84 3a		      bz	little_loop_end
+    215  0999
+    216  0999		       41		      lr	a,R1
+    217  099a		       13		      sl	1
+    218  099b		       13		      sl	1
+    219  099c		       51		      lr	R1,a
+    220  099d
+      0  099d					      JSR	plot_fast_for_paint_picture
+      1  099d		       1a		      di
+      2  099e		       28 09 31 	      pi	plot_fast_for_paint_picture
+      3  09a1		       1b		      ei
+    222  09a2
+    223  09a2		       42		      lr	a,R2
+    224  09a3		       24 01		      ai	1
+    225  09a5		       52		      lr	R2,a
+    226  09a6		       46		      lr	a,R6
+    227  09a7		       24 ff		      ai	$ff
+    228  09a9		       56		      lr	R6,a
+    229  09aa		       84 27		      bz	little_loop_end
+    230  09ac
+    231  09ac		       41		      lr	a,R1
+    232  09ad		       13		      sl	1
+    233  09ae		       13		      sl	1
+    234  09af		       51		      lr	R1,a
+    235  09b0
+      0  09b0					      JSR	plot_fast_for_paint_picture
+      1  09b0		       1a		      di
+      2  09b1		       28 09 31 	      pi	plot_fast_for_paint_picture
+      3  09b4		       1b		      ei
+    237  09b5
+    238  09b5		       42		      lr	a,R2
+    239  09b6		       24 01		      ai	1
+    240  09b8		       52		      lr	R2,a
+    241  09b9		       46		      lr	a,R6
+    242  09ba		       24 ff		      ai	$ff
+    243  09bc		       56		      lr	R6,a
+    244  09bd		       84 14		      bz	little_loop_end
+    245  09bf
+    246  09bf		       41		      lr	a,R1
+    247  09c0		       13		      sl	1
+    248  09c1		       13		      sl	1
+    249  09c2		       51		      lr	R1,a
+    250  09c3
+      0  09c3					      JSR	plot_fast_for_paint_picture
+      1  09c3		       1a		      di
+      2  09c4		       28 09 31 	      pi	plot_fast_for_paint_picture
+      3  09c7		       1b		      ei
+    252  09c8
+    253  09c8		       42		      lr	a,R2
+    254  09c9		       24 01		      ai	1
+    255  09cb		       52		      lr	R2,a
+    256  09cc		       46		      lr	a,R6
+    257  09cd		       24 ff		      ai	$ff
+    258  09cf		       56		      lr	R6,a
+    259  09d0		       94 b7		      bnz	little_loop
+    260  09d2				   little_loop_end
+    261  09d2		       43		      lr	a,R3
+    262  09d3		       24 01		      ai	1
+    263  09d5		       53		      lr	R3,a
+    264  09d6
+    265  09d6		       45		      lr	a,R5
+    266  09d7		       24 ff		      ai	$ff
+    267  09d9		       55		      lr	R5,a
+    268  09da		       94 93		      bnz	big_loop
+      0  09dc					      RTS
+      1  09dc		       1a		      di
+      2  09dd		       4d		      lr	a,i
+      3  09de		       4d		      lr	a,i
+      4  09df		       05		      lr	kl,a
+      5  09e0		       4c		      lr	a,s
+      6  09e1		       04		      lr	ku,a
+      7  09e2		       09		      lr	pc1,k
+      8  09e3		       1c		      pop
+------- FILE mapper_test.asm
+------- FILE helper.inc LEVEL 2 PASS 3
+      0  09e4					      include	"helper.inc"
+      1  09e4				   wait_for_interrupt
+      0  09e4					      SUBFUNC
+      0  09e4					      SUBFUNC_NO_EI
+      1  09e4		       08		      lr	k,pc1
+      2  09e5		       00		      lr	a,ku
+      3  09e6		       5e		      lr	d,a
+      4  09e7		       01		      lr	a,kl
+      5  09e8		       5e		      lr	d,a
+      2  09e9		       1b		      ei
+      3  09ea		       02		      lr	a,qu
+      4  09eb		       04		      lr	ku,a
+      5  09ec		       03		      lr	a,ql
+      6  09ed		       05		      lr	kl,a
+      7  09ee		       0e		      lr	q,dc
+      8  09ef				   wait_for_interrupt_again
+      9  09ef		       20 28		      li	$28
+     10  09f1		       04		      lr	ku,a
+     11  09f2		       09		      lr	pc1,k
+     12  09f3				   wait_for_interrupt_loop
+     13  09f3		       08		      lr	k,pc1
+     14  09f4		       00		      lr	a,ku
+     15  09f5		       25 28		      ci	$28
+     16  09f7		       84 fb		      bz	wait_for_interrupt_loop
+     17  09f9		       2a 28 00 	      dci	music_timer
+     18  09fc		       16		      lm
+     19  09fd		       21 03		      ni	$3
+     20  09ff		       94 ef		      bnz	wait_for_interrupt_again
+     21  0a01		       0f		      lr	dc,q
+     22  0a02
+     23  0a02		       00		      lr	a,ku
+     24  0a03		       06		      lr	qu,a
+     25  0a04		       01		      lr	a,kl
+     26  0a05		       07		      lr	ql,a
+      0  0a06					      RTS
+      1  0a06		       1a		      di
+      2  0a07		       4d		      lr	a,i
+      3  0a08		       4d		      lr	a,i
+      4  0a09		       05		      lr	kl,a
+      5  0a0a		       4c		      lr	a,s
+      6  0a0b		       04		      lr	ku,a
+      7  0a0c		       09		      lr	pc1,k
+      8  0a0d		       1c		      pop
+     28  0a0e
+     29  0a0e				   save_clear_screen
+     30  0a0e							;in r0 color
+     31  0a0e							;in r1 palette
+     32  0a0e
+      0  0a0e					      SUBFUNC
+      0  0a0e					      SUBFUNC_NO_EI
+      1  0a0e		       08		      lr	k,pc1
+      2  0a0f		       00		      lr	a,ku
+      3  0a10		       5e		      lr	d,a
+      4  0a11		       01		      lr	a,kl
+      5  0a12		       5e		      lr	d,a
+      2  0a13		       1b		      ei
+     34  0a14		       70		      clr
+     35  0a15		       53		      lr	R3,a
+     36  0a16				   save_clear_screen_line_loop
+     37  0a16		       70		      clr
+     38  0a17		       52		      lr	R2,a
+     39  0a18				   save_clear_screen_loop
+      0  0a18					      plot_fast_save	R0,R2,R3,PORT_5_COPY
+      1  0a18
+      2  0a18		       40		      lr	A, R0
+      3  0a19		       b1		      outs	1
+      4  0a1a
+      5  0a1a
+      6  0a1a		       74		      lis	4
+      7  0a1b		       c2		      as	R2
+      8  0a1c		       18		      com
+      9  0a1d		       b4		      outs	4
+     10  0a1e
+     11  0a1e		       1a		      di
+     12  0a1f		       48		      lr	a,PORT_5_COPY
+     13  0a20		       21 c0		      ni	$c0
+     14  0a22		       58		      lr	PORT_5_COPY,a
+     15  0a23
+     16  0a23		       74		      lis	4
+     17  0a24		       c3		      as	R3
+     18  0a25		       18		      com
+     19  0a26		       21 3f		      ni	$3f
+     20  0a28		       e8		      xs	PORT_5_COPY
+     21  0a29		       58		      lr	PORT_5_COPY,a
+     22  0a2a		       b5		      outs	5
+     23  0a2b		       1b		      ei
+     24  0a2c
+     25  0a2c
+     26  0a2c		       76		      lis	6
+     27  0a2d		       15		      sl	4
+     28  0a2e		       b0		      outs	0
+     29  0a2f		       13		      sl	1
+     30  0a30		       b0		      outs	0
+     31  0a31
+      0  0a31					      plotwait
+      1  0a31		       76		      lis	6
+      2  0a32				   .Delayplotwait
+      3  0a32		       24 ff		      ai	$ff
+      4  0a34		       94 fd		      bnz	.Delayplotwait
+     42  0a36		       42		      lr	a,R2
+     43  0a37		       1f		      inc
+     44  0a38		       52		      lr	R2,a
+     45  0a39		       25 68		      ci	104
+     46  0a3b		       94 dc		      bnz	save_clear_screen_loop
+     47  0a3d		       20 7a		      li	$7a
+     48  0a3f		       52		      lr	R2,a
+      0  0a40					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+      1  0a40
+      2  0a40		       41		      lr	A, R1
+      3  0a41		       b1		      outs	1
+      4  0a42
+      5  0a42
+      6  0a42		       74		      lis	4
+      7  0a43		       c2		      as	R2
+      8  0a44		       18		      com
+      9  0a45		       b4		      outs	4
+     10  0a46
+     11  0a46		       1a		      di
+     12  0a47		       48		      lr	a,PORT_5_COPY
+     13  0a48		       21 c0		      ni	$c0
+     14  0a4a		       58		      lr	PORT_5_COPY,a
+     15  0a4b
+     16  0a4b		       74		      lis	4
+     17  0a4c		       c3		      as	R3
+     18  0a4d		       18		      com
+     19  0a4e		       21 3f		      ni	$3f
+     20  0a50		       e8		      xs	PORT_5_COPY
+     21  0a51		       58		      lr	PORT_5_COPY,a
+     22  0a52		       b5		      outs	5
+     23  0a53		       1b		      ei
+     24  0a54
+     25  0a54
+     26  0a54		       76		      lis	6
+     27  0a55		       15		      sl	4
+     28  0a56		       b0		      outs	0
+     29  0a57		       13		      sl	1
+     30  0a58		       b0		      outs	0
+     31  0a59
+      0  0a59					      plotwait
+      1  0a59		       76		      lis	6
+      2  0a5a				   .Delayplotwait
+      3  0a5a		       24 ff		      ai	$ff
+      4  0a5c		       94 fd		      bnz	.Delayplotwait
+     51  0a5e		       32		      ds	2
+     52  0a5f		       41		      lr	a,R1
+     53  0a60		       13		      sl	1
+     54  0a61		       54		      lr	R4,a
+      0  0a62					      plot_fast_save	R4,R2,R3,PORT_5_COPY
+      1  0a62
+      2  0a62		       44		      lr	A, R4
+      3  0a63		       b1		      outs	1
+      4  0a64
+      5  0a64
+      6  0a64		       74		      lis	4
+      7  0a65		       c2		      as	R2
+      8  0a66		       18		      com
+      9  0a67		       b4		      outs	4
+     10  0a68
+     11  0a68		       1a		      di
+     12  0a69		       48		      lr	a,PORT_5_COPY
+     13  0a6a		       21 c0		      ni	$c0
+     14  0a6c		       58		      lr	PORT_5_COPY,a
+     15  0a6d
+     16  0a6d		       74		      lis	4
+     17  0a6e		       c3		      as	R3
+     18  0a6f		       18		      com
+     19  0a70		       21 3f		      ni	$3f
+     20  0a72		       e8		      xs	PORT_5_COPY
+     21  0a73		       58		      lr	PORT_5_COPY,a
+     22  0a74		       b5		      outs	5
+     23  0a75		       1b		      ei
+     24  0a76
+     25  0a76
+     26  0a76		       76		      lis	6
+     27  0a77		       15		      sl	4
+     28  0a78		       b0		      outs	0
+     29  0a79		       13		      sl	1
+     30  0a7a		       b0		      outs	0
+     31  0a7b
+      0  0a7b					      plotwait
+      1  0a7b		       76		      lis	6
+      2  0a7c				   .Delayplotwait
+      3  0a7c		       24 ff		      ai	$ff
+      4  0a7e		       94 fd		      bnz	.Delayplotwait
+     57  0a80		       71		      lis	1
+     58  0a81		       c3		      as	R3
+     59  0a82		       53		      lr	3,a
+     60  0a83		       25 3a		      ci	58
+     61  0a85		       94 90		      bnz	save_clear_screen_line_loop
+      0  0a87					      RTS
+      1  0a87		       1a		      di
+      2  0a88		       4d		      lr	a,i
+      3  0a89		       4d		      lr	a,i
+      4  0a8a		       05		      lr	kl,a
+      5  0a8b		       4c		      lr	a,s
+      6  0a8c		       04		      lr	ku,a
+      7  0a8d		       09		      lr	pc1,k
+      8  0a8e		       1c		      pop
+     63  0a8f
+     64  0a8f				   save_clear_palette
+     65  0a8f							;in r1 palette
+     66  0a8f
+      0  0a8f					      SUBFUNC
+      0  0a8f					      SUBFUNC_NO_EI
+      1  0a8f		       08		      lr	k,pc1
+      2  0a90		       00		      lr	a,ku
+      3  0a91		       5e		      lr	d,a
+      4  0a92		       01		      lr	a,kl
+      5  0a93		       5e		      lr	d,a
+      2  0a94		       1b		      ei
+     68  0a95		       70		      clr
+     69  0a96		       53		      lr	R3,a
+     70  0a97				   save_clear_palette_loop
+     71  0a97		       20 7a		      li	$7a
+     72  0a99		       52		      lr	R2,a
+      0  0a9a					      plot_fast_save	1,2,3,PORT_5_COPY
+      1  0a9a
+      2  0a9a		       41		      lr	A, 1
+      3  0a9b		       b1		      outs	1
+      4  0a9c
+      5  0a9c
+      6  0a9c		       74		      lis	4
+      7  0a9d		       c2		      as	2
+      8  0a9e		       18		      com
+      9  0a9f		       b4		      outs	4
+     10  0aa0
+     11  0aa0		       1a		      di
+     12  0aa1		       48		      lr	a,PORT_5_COPY
+     13  0aa2		       21 c0		      ni	$c0
+     14  0aa4		       58		      lr	PORT_5_COPY,a
+     15  0aa5
+     16  0aa5		       74		      lis	4
+     17  0aa6		       c3		      as	3
+     18  0aa7		       18		      com
+     19  0aa8		       21 3f		      ni	$3f
+     20  0aaa		       e8		      xs	PORT_5_COPY
+     21  0aab		       58		      lr	PORT_5_COPY,a
+     22  0aac		       b5		      outs	5
+     23  0aad		       1b		      ei
+     24  0aae
+     25  0aae
+     26  0aae		       76		      lis	6
+     27  0aaf		       15		      sl	4
+     28  0ab0		       b0		      outs	0
+     29  0ab1		       13		      sl	1
+     30  0ab2		       b0		      outs	0
+     31  0ab3
+      0  0ab3					      plotwait
+      1  0ab3		       76		      lis	6
+      2  0ab4				   .Delayplotwait
+      3  0ab4		       24 ff		      ai	$ff
+      4  0ab6		       94 fd		      bnz	.Delayplotwait
+     75  0ab8		       32		      ds	R2
+     76  0ab9		       41		      lr	a,R1
+     77  0aba		       13		      sl	1
+     78  0abb		       54		      lr	R4,a
+      0  0abc					      plot_fast_save	4,2,3,PORT_5_COPY
+      1  0abc
+      2  0abc		       44		      lr	A, 4
+      3  0abd		       b1		      outs	1
+      4  0abe
+      5  0abe
+      6  0abe		       74		      lis	4
+      7  0abf		       c2		      as	2
+      8  0ac0		       18		      com
+      9  0ac1		       b4		      outs	4
+     10  0ac2
+     11  0ac2		       1a		      di
+     12  0ac3		       48		      lr	a,PORT_5_COPY
+     13  0ac4		       21 c0		      ni	$c0
+     14  0ac6		       58		      lr	PORT_5_COPY,a
+     15  0ac7
+     16  0ac7		       74		      lis	4
+     17  0ac8		       c3		      as	3
+     18  0ac9		       18		      com
+     19  0aca		       21 3f		      ni	$3f
+     20  0acc		       e8		      xs	PORT_5_COPY
+     21  0acd		       58		      lr	PORT_5_COPY,a
+     22  0ace		       b5		      outs	5
+     23  0acf		       1b		      ei
+     24  0ad0
+     25  0ad0
+     26  0ad0		       76		      lis	6
+     27  0ad1		       15		      sl	4
+     28  0ad2		       b0		      outs	0
+     29  0ad3		       13		      sl	1
+     30  0ad4		       b0		      outs	0
+     31  0ad5
+      0  0ad5					      plotwait
+      1  0ad5		       76		      lis	6
+      2  0ad6				   .Delayplotwait
+      3  0ad6		       24 ff		      ai	$ff
+      4  0ad8		       94 fd		      bnz	.Delayplotwait
+     81  0ada		       71		      lis	1
+     82  0adb		       c3		      as	R3
+     83  0adc		       53		      lr	R3,a
+     84  0add		       25 3a		      ci	58
+     85  0adf		       94 b7		      bnz	save_clear_palette_loop
+      0  0ae1					      RTS
+      1  0ae1		       1a		      di
+      2  0ae2		       4d		      lr	a,i
+      3  0ae3		       4d		      lr	a,i
+      4  0ae4		       05		      lr	kl,a
+      5  0ae5		       4c		      lr	a,s
+      6  0ae6		       04		      lr	ku,a
+      7  0ae7		       09		      lr	pc1,k
+      8  0ae8		       1c		      pop
+     87  0ae9
+     88  0ae9					      MAC	delay
+     89  0ae9					      li	{1}
+     90  0ae9					      lr	R5,a
+     91  0ae9				   .delay1
+     92  0ae9					      LI	$00	;$008f - parameter in R5, uses A
+     93  0ae9				   .dlyloop
+     94  0ae9					      inc		;
+     95  0ae9					      BNZ	.dlyloop	;
+     96  0ae9					      DS	R5	;
+     97  0ae9					      BNZ	.delay1	;
+     98  0ae9					      ENDM
+------- FILE mapper_test.asm
+    151  0ae9
+    152  0ae9
+    153  0ae9				   signature
+    154  0ae9							;1234567890ABCDEF0
+    155  0ae9		       20 20 20 54*	      .byte.b	"   TRSI in 2025  "	; 16-byte signature
+    156  0afa
+    157  0afa
+    158  0afa							;  org $c000
+    159  0afa							;  res $1000,$C0
+    160  0afa
+    161  0afa							;  org $d000
+    162  0afa							;  res $1000,$d0
+    163  0afa
+    164  0afa							;  org $e000
+    165  0afa							;  res $1000,$e0
+    166  0afa
+    167  0afa							;  org $f000
+    168  0afa							;  res $1000,$f0
+    169  0afa
+    170  0afa							;  org $10000
+    171  0afa							;  res $1000,$11
+    172  0afa
+    173  0afa							;  org $11000
+    174  0afa							;  res $1000,$22
+    175  0afa
+    176  0afa							;  org $12000
+    177  0afa							;  res $1000,$33
+    178  0afa
+    179  0afa							;  org $13000
+    180  0afa							;  res $1000,$44
+    181  0afa
+    182  0afa							;  org $14000
+    183  0afa							;  res $1000,$55
+    184  0afa
+    185  0afa
+    186  0afa					      ENDIF

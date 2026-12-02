@@ -1,0 +1,63 @@
+--- Symbol List (sorted by symbol)
+0.next_pal_row           0943              (R )
+16.Delayplotwait         08da              (R )
+18.Delayplotwait         0902              (R )
+20.delay1                090a              (R )
+20.Delayplotwait         0924              (R )
+20.dlyloop               090d              (R )
+22.delay1                0933              (R )
+22.dlyloop               0936              (R )
+26.delay1                0964              (R )
+26.dlyloop               0967              (R )
+28.delay1                098d              (R )
+28.dlyloop               0990              (R )
+BIOS_CLEAR_SCREEN        00d0                  
+BIOS_DELAY               008f                  
+BIOS_DRAW_CHARACTER      0679                  
+BIOS_POP_K               011e                  
+BIOS_PUSH_K              0107                  
+cartridge.init           0800                  
+COLOR_BACKGROUND         00c0              (R )
+COLOR_BLUE               0080              (R )
+COLOR_GREEN              0000              (R )
+COLOR_RED                0040              (R )
+COLOUR_BACKGROUND        00c0                  
+COLOUR_BLUE              0080                  
+COLOUR_GREEN             0000                  
+COLOUR_RES               0040                  
+disable_timer            088b                  
+enable_timer             0867                  
+game_size                0040                  
+INCLUDE_DEPRECATED       0000 ????         (R )
+irq_counter              2800              (R )
+irq_end                  0850              (R )
+irq_routine              080d              (R )
+IRQ_STACK                2820              (R )
+music_data               089c              (R )
+music_note               2802              (R )
+next_note                09bb              (R )
+no_song_end              0842              (R )
+PORT_5_COPY              0008              (R )
+ram                      2800                  
+reapeat_part_count       0004                  
+repeat                   2806              (R )
+replay                   09b5              (R )
+sample_data              09d1              (R )
+sampleplay_in            09a5              (R )
+save_clear_screen        08b6              (R )
+save_clear_screen_line_loop 08be              (R )
+save_clear_screen_loop   08c0              (R )
+set_palette              0937                  
+signature                09e5                  
+silence_out              09c8              (R )
+stack_base               2900                  
+stack_pointer            2804                  
+STANDALONE               0000              (R )
+tone_out                 09c0              (R )
+USE_MEM_STACK            0000 ????         (R )
+USE_OLD_IRQ_STACK        0001              (R )
+VERSION_CHANNELF         0065                  
+VERSION_VES              0065                  
+wait_for_interrupt       089c                  
+wait_for_interrupt_loop  08a7              (R )
+--- End of Symbol List.

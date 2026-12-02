@@ -1,0 +1,1852 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mamecommentfile version="1">
+  <system name="sabavdpl">
+    <cpu tag=":maincpu">
+        <comment address="2048" color="16711680" crc="8615BBEE">
+          org	$800 / cartridge.init / initalize the system / CARTRIDGE_START / .byte.b	$55, $00
+        </comment>
+        <comment address="2050" color="16711680" crc="82079EB1">
+          CARTRIDGE_INIT / lis	0
+        </comment>
+        <comment address="2051" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2052" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2053" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2054" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2055" color="16711680" crc="98DD4ACC">
+          lisu	4
+        </comment>
+        <comment address="2056" color="16711680" crc="916B06E7">
+          lisl	0
+        </comment>
+        <comment address="2057" color="16711680" crc="B0DFF252">
+          lr	S, A
+        </comment>
+        <comment address="2058" color="16711680" crc="7EB552C8">
+          jmp	mapper_main
+        </comment>
+        <comment address="2061" color="16711680" crc="E2908C72">
+          include	"register.inc" / R0	      =	0 / R1	      =	1 / R2	      =	2 / R3	      =	3 / R4	      =	4 / R5	      =	5 / R6	      =	6 / R7	      =	7 / R8	      =	NoNo_PortSave / R10	      =	10 / R11	      =	11 / mapper_main / INIT_ISAR		; Setup Stackpointer / SETISAR	$3f / lisu	[[$3f] &gt;&gt; 3]
+        </comment>
+        <comment address="2062" color="16711680" crc="0F0F9344">
+          lisl	[[$3f]   %111]
+        </comment>
+        <comment address="2063" color="16711680" crc="1251EFEF">
+          li	$3a
+        </comment>
+        <comment address="2065" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2066" color="16711680" crc="CE87E220">
+          draw_line1 / li	20
+        </comment>
+        <comment address="2068" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2069" color="16711680" crc="2E520B3E">
+          line1a / li	30
+        </comment>
+        <comment address="2071" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2072" color="16711680" crc="C9EA2639">
+          li	$10
+        </comment>
+        <comment address="2074" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2075" color="16711680" crc="D3D99E8B">
+          line1 / plot_fast_save	R1,R2,R3,PORT_5_COPY / lr	A, R1
+        </comment>
+        <comment address="2076" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2077" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2078" color="16711680" crc="A7684C11">
+          as	R2
+        </comment>
+        <comment address="2079" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2080" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2081" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2082" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2083" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2085" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2086" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2087" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2088" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2089" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2091" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2092" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2093" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2094" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2095" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2096" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2097" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2098" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2099" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2100" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2101" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2103" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2105" color="16711680" crc="6DD28E9B">
+          ds	R3
+        </comment>
+        <comment address="2106" color="16711680" crc="F4FEBF99">
+          bnz	line1
+        </comment>
+        <comment address="2108" color="16711680" crc="1AD5BE0D">
+          ds	R2
+        </comment>
+        <comment address="2109" color="16711680" crc="4C431A96">
+          bnz	line1a
+        </comment>
+        <comment address="2111" color="16711680" crc="CE87E220">
+          draw_line3 / li	20
+        </comment>
+        <comment address="2113" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2114" color="16711680" crc="2E520B3E">
+          line3a / li	30
+        </comment>
+        <comment address="2116" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2117" color="16711680" crc="A28177CD">
+          li	$40
+        </comment>
+        <comment address="2119" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2120" color="16711680" crc="D3D99E8B">
+          line3 / plot_fast_save	R1,R2,R3,PORT_5_COPY / lr	A, R1
+        </comment>
+        <comment address="2121" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2122" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2123" color="16711680" crc="A7684C11">
+          as	R2
+        </comment>
+        <comment address="2124" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2125" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2126" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2127" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2128" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2130" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2131" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2132" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2133" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2134" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2136" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2137" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2138" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2139" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2140" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2141" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2142" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2143" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2144" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2145" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2146" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2148" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2150" color="16711680" crc="6DD28E9B">
+          ds	R3
+        </comment>
+        <comment address="2151" color="16711680" crc="F4FEBF99">
+          bnz	line3
+        </comment>
+        <comment address="2153" color="16711680" crc="1AD5BE0D">
+          ds	R2
+        </comment>
+        <comment address="2154" color="16711680" crc="4C431A96">
+          bnz	line3a
+        </comment>
+        <comment address="2156" color="16711680" crc="82079EB1">
+          clr
+        </comment>
+        <comment address="2157" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2158" color="16711680" crc="2E520B3E">
+          draw_line2 / li	30
+        </comment>
+        <comment address="2160" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2161" color="16711680" crc="2E520B3E">
+          li	30
+        </comment>
+        <comment address="2163" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2164" color="16711680" crc="C9EA2639">
+          li	$10
+        </comment>
+        <comment address="2166" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2167" color="16711680" crc="D3D99E8B">
+          line2 / plot_fast_save	R1,R2,R3,PORT_5_COPY / lr	A, R1
+        </comment>
+        <comment address="2168" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2169" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2170" color="16711680" crc="A7684C11">
+          as	R2
+        </comment>
+        <comment address="2171" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2172" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2173" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2174" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2175" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2177" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2178" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2179" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2180" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2181" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2183" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2184" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2185" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2186" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2187" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2188" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2189" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2190" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2191" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2192" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2193" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2195" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2197" color="16711680" crc="6DD28E9B">
+          ds	R3
+        </comment>
+        <comment address="2198" color="16711680" crc="F4FEBF99">
+          bnz	line2
+        </comment>
+        <comment address="2200" color="16711680" crc="F3BD5F3D">
+          jmp	draw_line1
+        </comment>
+        <comment address="2203" color="16711680" crc="D45D365D">
+          mapper_endless / li	$00	; map $10000 to $C000
+        </comment>
+        <comment address="2205" color="16711680" crc="10D5102A">
+          outs	$0c
+        </comment>
+        <comment address="2206" color="16711680" crc="0161CD6A">
+          dci	$c000
+        </comment>
+        <comment address="2209" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2210" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2211" color="16711680" crc="39E5B57D">
+          li	$80	; and back
+        </comment>
+        <comment address="2213" color="16711680" crc="10D5102A">
+          outs	$0c
+        </comment>
+        <comment address="2214" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2215" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2216" color="16711680" crc="3A535771">
+          li	$02	; map $12000 to $C000
+        </comment>
+        <comment address="2218" color="16711680" crc="10D5102A">
+          outs	$0c
+        </comment>
+        <comment address="2219" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2220" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2221" color="16711680" crc="27E44715">
+          li	$12	; map $12000 to $D000
+        </comment>
+        <comment address="2223" color="16711680" crc="10D5102A">
+          outs	$0c
+        </comment>
+        <comment address="2224" color="16711680" crc="4BA3DF3B">
+          dci	$d000
+        </comment>
+        <comment address="2227" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2228" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2229" color="16711680" crc="50E37783">
+          li	$13	; map $13000 to $D000
+        </comment>
+        <comment address="2231" color="16711680" crc="10D5102A">
+          outs	$0c
+        </comment>
+        <comment address="2232" color="16711680" crc="4BA3DF3B">
+          dci	$d000
+        </comment>
+        <comment address="2235" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2236" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2237" color="16711680" crc="2452A519">
+          li	$90	; and back
+        </comment>
+        <comment address="2239" color="16711680" crc="10D5102A">
+          outs	$0c
+        </comment>
+        <comment address="2240" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2241" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2242" color="16711680" crc="67D964B9">
+          jmp	mapper_endless
+        </comment>
+        <comment address="2245" color="16711680" crc="FA29C881">
+          ENDIF / =========================================================================== / Signature / =========================================================================== / IFCONST	STANDALONE / include	"Ves.h" / VES.H / Fairchild Channel F Header / Version 1.01, 2/NOVEMBER/2004 / VERSION_CHANNELF =	101 / VERSION_VES =	101 / THIS IS A PRELIMINARY RELEASE OF *THE* "STANDARD" VES.H / THIS FILE IS EXPLICITLY SUPPORTED AS A DASM-PREFERRED COMPANION FILE / PLEASE DO *NOT* REDISTRIBUTE THIS FILE! / This file defines hardware registers and memory mapping for the / Fairchild Channel-F. It is distributed as a companion machine-specific support package / for the DASM compiler. Updates to this file, DASM, and associated tools are / available at at http://www.atari2600.org/dasm / Many thanks to the original author(s) of this file, and to everyone who has / contributed to understanding the Channel-F.	If you take issue with the / contents, or naming of registers, please write to me (atari2600@taswegian.com) / with your views.  Please contribute, if you think you can improve this / file! / Latest Revisions... / 1.01   2/NOV/2004	Kevin Lipe's version (combined macro/header) / renamed to VES.H / alternates provided for deprecated equates / ALL hardware/BIOS equates now in uppercase and prefixed / 1.00  31/OCT/2004	- initial release / Please contribute Channel-F header code to atari2600@taswegian.com / INCLUDE_DEPRECATED		     ; remove to DISABLE deprecated equates / ------------------------------------------------------------------------------- / BIOS Calls / ------------------------ / BIOS_CLEAR_SCREEN =	$00d0	; uses r31 / BIOS_DELAY =	$008f / BIOS_PUSH_K =	$0107	; used to allow more subroutine stack space / BIOS_POP_K =	$011e / BIOS_DRAW_CHARACTER =	$0679 / ------------------------------------------------------------------------------- / Colors / COLOR_RED  =	$40 / COLOR_BLUE =	$80 / COLOR_GREEN =	$00 / COLOR_BACKGROUND =	$C0 / Alternate (European) spellings... / COLOUR_RES =	COLOR_RED / COLOUR_BLUE =	COLOR_BLUE / COLOUR_GREEN =	COLOR_GREEN / COLOUR_BACKGROUND =	COLOR_BACKGROUND / ------------------------------------------------------------------------------- / DEPRECATED equates. / These present to be compatible with existing equate usage. / DO NOT USE THESE IN NEW CODE -- WE WANT TO GET RID OF THEM! / -	      IFCONST	INCLUDE_DEPRECATED / - / -clrscrn    =	BIOS_CLEAR_SCREEN	; DEPRECATED! / -delay      =	BIOS_DELAY	; DEPRECATED! / -pushk      =	BIOS_PUSH_K	; DEPRECATED! / -popk       =	BIOS_POP_K	; DEPRECATED! / -drawchar   =	BIOS_DRAW_CHARACTER	; DEPRECATED! / - / -red	      =	COLOR_RED	; DEPRECATED! / -blue       =	COLOR_BLUE	; DEPRECATED / -green      =	COLOR_GREEN	; DEPRECATED / -bkg	      =	COLOR_BACKGROUND	; DEPRECATED / - / ENDIF / ------------------------ / Schach RAM / ------------------------ / ram	      =	$2800	;location of RAM available in Schach cartridge / =================================================================== / M A C R O S / =================================================================== / ------------------------- / CARTRIDGE_START / Original Author: Sean Riddle / Inserts the $55 that signals a valid Channel F cartridge and an / unused byte, which places the VES at the cartridge entry point, $802. / MAC	cartridge_start / .byte	$55, $00	; valid cart indicator, unused byte / ENDM / ------------------------- / CARTRIDGE_INIT / Original Author: Sean Riddle / Initalizes the hardware and clears the complement flag. / MAC	cartridge_init / initalize the hardware / lis	0 / outs	1 / outs	4 / outs	5 / outs	0 / clear the complement flag (r32) / lisu	4 / lisl	0 / lr	S, A / ENDM / ------------------------- / PROMPTS_NO_T / Original Author: Sean Riddle / This code functions the same as the "prompts" section of the BIOS, / but this code doesn't have a "T?" prompt, so it's useful in games that / don't have time limits or settings. / MAC	prompts_not / prompts    SUBROUTINE / LR	K,P	; / PI	pushk	; / .prompts2  LI	$85	; red 5 (S) / LR	$0,A	; / PI	prompt	; / LR	A,$4	; / CI	$08	; is it button 4, Start? / $4,.notbut4	; no, check others / .notbut2 / PI	popk	; yes, return / PK		; / .notbut4   CI	$02	; is it button 2, Mode? / $4,.notbut2	; / LI	$8e	; red M / LR	$0,A	; / PI	prompt	; / LISU	3	; / LISL	6	; / LR	A,(IS)	; / as	4	;add the mode to the game # / LR	(IS),A	; / $0,.prompts2	; / ENDM / ------------------------- / SETISAR / Original Author: Blackbird / Sets the ISAR to a register number, using lisu and lisl / MAC	setisar / lisu	[[{1}] &gt;&gt; 3] / lisl	[[{1}]   %111] / ENDM / ------------------------------------------------------------------------------- / The following required for back-compatibility with code which does not use / segments. / SEG / EOF / include	"save_jsr.inc" / USE_MEM_STACK = 1    ; uncomment this to use Stck in memory, instead of ISAR / MAC	jsr / di / pi	{1} / ei / ENDM / -	      IFCONST	USE_MEM_STACK / -	      ENDM / - / -	      ENDM / - / ELSE / MAC	subfunc_no_ei / lr	k,pc1 / lr	a,ku / lr	d,a	; (ISAR--) = a / lr	a,kl / lr	d,a	; (ISAR--) = a / ENDM / MAC	subfunc / SUBFUNC_NO_EI / ei / ENDM / MAC	rts / di / lr	a,i	; only ISAR++ / lr	a,i	; a = (ISAR++) / lr	kl,a / lr	a,s	; a = (ISAR) / lr	ku,a / lr	pc1,k / pop / ENDM / ENDIF / MAC	init_isar / SETISAR	$3f	;init stack / li	$3a / lr	PORT_5_COPY,a / ENDM / include	"mem.inc" / -------------------------------------------------------------------------------- / Memory definitions / -------------------------------------------------------------------------------- / music_timer =	$2800 / music_counter =	$2801	; used in IRQ routine / music_note =	$2802	; pointer to musicdata , used in IRQ routine / music_pattern =	$2804	; / repeat     =	$2806	; used in bareffect and mainloop / move1      =	$2807	; used in halloween + invaders / move2      =	$2808	; used in halloween + invaders / move3      =	$2809	; used in invaders / PORT_5_COPY =	8	;register 8 / include	"plot.inc" / ---------------; / Plot Function ; / ---------------; / plot out a single point on the screen / uses three registers as "arguments" / r1 = color / r2 = x (to screen) (0-127) / r3 = y (to screen) (0-63) / Including parts outside the screen / ------------------------ / Valid colors / ------------------------ / green	= $00 (%00000000) / red	= $40 (%01000000) / blue	= $80 (%10000000) / bkg	= $C0 (%11000000) / ------------------------ / MAC	plot_fast / set the color using r1 / lr	A, {1} / outs	1	; Color is set by bit 6 and 7 only / set the column using r2 / lis	4 / as	{2}	; adjust the x coordinate / com / outs	4	; place inverted coordinate for x on port 4 (bit 7 not used) / set the row using r3 / lis	4 / as	{3}	; adjust the y coordinate / com / outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound) / transfer data to the screen memory by toggling ARM / lis	6 / sl	4 / outs	0	; %01100000, no controller inputs, set b5 ARM to 1 / sl	1 / outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1 / ENDM		; {1}=color, {2}=x, {3}=y / MAC	plot_fast_save / set the color using r1 / lr	A, {1} / outs	1	; Color is set by bit 6 and 7 only / set the column using r2 / lis	4 / as	{2}	; adjust the x coordinate / com / outs	4	; place inverted coordinate for x on port 4 (bit 7 not used) / di / lr	a,{4} / ni	$c0 / lr	{4},a / set the row using r3 / lis	4 / as	{3}	; adjust the y coordinate / com / ni	$3f	; remove sound higher-bits / xs	{4}	; put into shadow register / lr	{4},a / outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound) / ei / transfer data to the screen memory by toggling ARM / lis	6 / sl	4 / outs	0	; %01100000, no controller inputs, set b5 ARM to 1 / sl	1 / outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1 / ENDM		; {1}=color, {2}=x, {3}=y {4}=shadow holds Soundbits / MAC	plotwait / lis	6	; Small delay / .Delayplotwait / ai	$ff / bnz	.Delayplotwait	; loop if not 0 (small delay) / ENDM / MAC	plotwait_short / lis	1	; Small delay / .Delayplotwait2 / ai	$ff / bnz	.Delayplotwait2	; loop if not 0 (small delay) / ENDM / MAC	set_color / (R1,R3) / Awaits inverted palette in R1. / $c0 = B/W / $40 = Gray / $80 = Light Blue / $00 = Light green / R7 trashed ! / and Row in R3 / li	$7a	; Load 122 as X Position in R2 / lr	R2,A / lr	R7,a / lr	a,R1 / ci	$80 / bnz	.no_change_order / change order to set color, so BW race condition / li	$40 / lr	R1,a / ds	R2 / jmp	.change_order / .no_change_order / ds	R7 / .change_order / plot_fast_save	R1,R2,R3,PORT_5_COPY / plotwait / lr	a,R1	; Load color from R1 to A / sl	1	; Shift left 1 bits / lr	R1,a / plot_fast_save	R1,R7,R3,PORT_5_COPY / plotwait / ENDM / Awaits pointer to inverted palette in DC0 / set_palette / SUBFUNC / SUBFUNC_NO_EI / lr	k,pc1
+        </comment>
+        <comment address="2246" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2247" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2248" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2249" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2250" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2251" color="16711680" crc="82079EB1">
+          clr		; start at row 0
+        </comment>
+        <comment address="2252" color="16711680" crc="2060EFC3">
+          lr	R3,A
+        </comment>
+        <comment address="2253" color="16711680" crc="A35A06CB">
+          li	1	; for incrementing
+        </comment>
+        <comment address="2255" color="16711680" crc="B969BE79">
+          lr	R0,a
+        </comment>
+        <comment address="2256" color="16711680" crc="26D65ADC">
+          .next_pal_row / set the color using r1 / lm
+        </comment>
+        <comment address="2257" color="16711680" crc="CE6E8EEF">
+          lr	R1,a	; store it in r1
+        </comment>
+        <comment address="2258" color="16711680" crc="648DAE7F">
+          set_color / li	$7a
+        </comment>
+        <comment address="2260" color="16711680" crc="5767DF55">
+          lr	R2,A
+        </comment>
+        <comment address="2261" color="16711680" crc="270D2BDA">
+          lr	R7,a
+        </comment>
+        <comment address="2262" color="16711680" crc="D3D99E8B">
+          lr	a,R1
+        </comment>
+        <comment address="2263" color="16711680" crc="44924138">
+          ci	$80
+        </comment>
+        <comment address="2265" color="16711680" crc="5A2FD5D3">
+          bnz	.no_change_order
+        </comment>
+        <comment address="2267" color="16711680" crc="A28177CD">
+          li	$40
+        </comment>
+        <comment address="2269" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2270" color="16711680" crc="1AD5BE0D">
+          ds	R2
+        </comment>
+        <comment address="2271" color="16711680" crc="39079DB7">
+          jmp	.change_order
+        </comment>
+        <comment address="2274" color="16711680" crc="6ABF4A82">
+          .no_change_order / ds	R7
+        </comment>
+        <comment address="2275" color="16711680" crc="D3D99E8B">
+          .change_order / plot_fast_save	R1,R2,R3,PORT_5_COPY / lr	A, R1
+        </comment>
+        <comment address="2276" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2277" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2278" color="16711680" crc="A7684C11">
+          as	R2
+        </comment>
+        <comment address="2279" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2280" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2281" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2282" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2283" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2285" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2286" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2287" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2288" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2289" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2291" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2292" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2293" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2294" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2295" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2296" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2297" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2298" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2299" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2300" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2301" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2303" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2305" color="16711680" crc="D3D99E8B">
+          lr	a,R1
+        </comment>
+        <comment address="2306" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2307" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2308" color="16711680" crc="D3D99E8B">
+          plot_fast_save	R1,R7,R3,PORT_5_COPY / lr	A, R1
+        </comment>
+        <comment address="2309" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2310" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2311" color="16711680" crc="D702B89E">
+          as	R7
+        </comment>
+        <comment address="2312" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2313" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2314" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2315" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2316" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2318" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2319" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2320" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2321" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2322" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2324" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2325" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2326" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2327" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2328" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2329" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2330" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2331" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2332" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2333" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2334" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2336" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2338" color="16711680" crc="3DD7FFA7">
+          add 1 to row / lr	a,R3
+        </comment>
+        <comment address="2339" color="16711680" crc="49662D3D">
+          as	0
+        </comment>
+        <comment address="2340" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2341" color="16711680" crc="6F261BAA">
+          ci	58
+        </comment>
+        <comment address="2343" color="16711680" crc="8CF9763B">
+          bnz	.next_pal_row
+        </comment>
+        <comment address="2345" color="16711680" crc="2F6016F7">
+          RTS / di
+        </comment>
+        <comment address="2346" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2347" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2348" color="16711680" crc="A2681B02">
+          lr	kl,a
+        </comment>
+        <comment address="2349" color="16711680" crc="AD68E236">
+          lr	a,s
+        </comment>
+        <comment address="2350" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2351" color="16711680" crc="ABDE5729">
+          lr	pc1,k
+        </comment>
+        <comment address="2352" color="16711680" crc="C603B3C2">
+          pop
+        </comment>
+        <comment address="2353" color="16711680" crc="DCD967BF">
+          plot_fast_for_paint_picture / SUBFUNC / SUBFUNC_NO_EI / lr	k,pc1
+        </comment>
+        <comment address="2354" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2355" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2356" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2357" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2358" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2359" color="16711680" crc="D3D99E8B">
+          plot_fast_save	1,2,3,PORT_5_COPY / lr	A, 1
+        </comment>
+        <comment address="2360" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2361" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2362" color="16711680" crc="A7684C11">
+          as	2
+        </comment>
+        <comment address="2363" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2364" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2365" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2366" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2367" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2369" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2370" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2371" color="16711680" crc="D06F7C87">
+          as	3
+        </comment>
+        <comment address="2372" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2373" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2375" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2376" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2377" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2378" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2379" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2380" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2381" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2382" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2383" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2384" color="16711680" crc="2F6016F7">
+          RTS / di
+        </comment>
+        <comment address="2385" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2386" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2387" color="16711680" crc="A2681B02">
+          lr	kl,a
+        </comment>
+        <comment address="2388" color="16711680" crc="AD68E236">
+          lr	a,s
+        </comment>
+        <comment address="2389" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2390" color="16711680" crc="ABDE5729">
+          lr	pc1,k
+        </comment>
+        <comment address="2391" color="16711680" crc="C603B3C2">
+          pop
+        </comment>
+        <comment address="2392" color="16711680" crc="DCD967BF">
+          takes a pointer to the picture in DC0 and starting coloumn in R7 and starting row in R3 / paint_picture_clip / SUBFUNC / SUBFUNC_NO_EI / lr	k,pc1
+        </comment>
+        <comment address="2393" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2394" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2395" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2396" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2397" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2398" color="16711680" crc="B4789772">
+          jmp	paint_picture_in
+        </comment>
+        <comment address="2401" color="16711680" crc="DCD967BF">
+          takes a pointer to the picture in DC0 and starts at 0,0 / paint_picture / SUBFUNC / SUBFUNC_NO_EI / lr	k,pc1
+        </comment>
+        <comment address="2402" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2403" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2404" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2405" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2406" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2407" color="16711680" crc="82079EB1">
+          clr		;start y +x coordinate
+        </comment>
+        <comment address="2408" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2409" color="16711680" crc="270D2BDA">
+          lr	R7,a
+        </comment>
+        <comment address="2410" color="16711680" crc="26D65ADC">
+          paint_picture_in / lm
+        </comment>
+        <comment address="2411" color="16711680" crc="BE047A60">
+          lr	R4,a
+        </comment>
+        <comment address="2412" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2413" color="16711680" crc="C9034AF6">
+          lr	R5,a
+        </comment>
+        <comment address="2414" color="16711680" crc="FD84FFC5">
+          big_loop / set the palette / li	121
+        </comment>
+        <comment address="2416" color="16711680" crc="5767DF55">
+          lr	2,a
+        </comment>
+        <comment address="2417" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2418" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2419" color="16711680" crc="500A1B4C">
+          lr	R6,a
+        </comment>
+        <comment address="2420" color="16711680" crc="2F6016F7">
+          JSR	plot_fast_for_paint_picture / di
+        </comment>
+        <comment address="2421" color="16711680" crc="49037539">
+          pi	plot_fast_for_paint_picture
+        </comment>
+        <comment address="2424" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2425" color="16711680" crc="4DBD0B28">
+          lr	a,R6
+        </comment>
+        <comment address="2426" color="16711680" crc="56BCAE53">
+          sl 1 / sl	1
+        </comment>
+        <comment address="2427" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2428" color="16711680" crc="648DAE7F">
+          li	122
+        </comment>
+        <comment address="2430" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2431" color="16711680" crc="2F6016F7">
+          JSR	plot_fast_for_paint_picture / di
+        </comment>
+        <comment address="2432" color="16711680" crc="49037539">
+          pi	plot_fast_for_paint_picture
+        </comment>
+        <comment address="2435" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2436" color="16711680" crc="A3B36A04">
+          send the data / lr	a,R4
+        </comment>
+        <comment address="2437" color="16711680" crc="500A1B4C">
+          lr	R6,a
+        </comment>
+        <comment address="2438" color="16711680" crc="3ABA3BBE">
+          lr	a,R7	;start x coordinate
+        </comment>
+        <comment address="2439" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2440" color="16711680" crc="26D65ADC">
+          little_loop / lm
+        </comment>
+        <comment address="2441" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2442" color="16711680" crc="2F6016F7">
+          JSR	plot_fast_for_paint_picture / di
+        </comment>
+        <comment address="2443" color="16711680" crc="49037539">
+          pi	plot_fast_for_paint_picture
+        </comment>
+        <comment address="2446" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2447" color="16711680" crc="4AD0CF31">
+          lr	a,R2
+        </comment>
+        <comment address="2448" color="16711680" crc="C736C3CF">
+          ai	1
+        </comment>
+        <comment address="2450" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2451" color="16711680" crc="4DBD0B28">
+          lr	a,R6
+        </comment>
+        <comment address="2452" color="16711680" crc="9D331CD4">
+          ai	$ff
+        </comment>
+        <comment address="2454" color="16711680" crc="500A1B4C">
+          lr	R6,a
+        </comment>
+        <comment address="2455" color="16711680" crc="D83A9602">
+          bz	little_loop_end
+        </comment>
+        <comment address="2457" color="16711680" crc="D3D99E8B">
+          lr	a,R1
+        </comment>
+        <comment address="2458" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2459" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2460" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2461" color="16711680" crc="2F6016F7">
+          JSR	plot_fast_for_paint_picture / di
+        </comment>
+        <comment address="2462" color="16711680" crc="49037539">
+          pi	plot_fast_for_paint_picture
+        </comment>
+        <comment address="2465" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2466" color="16711680" crc="4AD0CF31">
+          lr	a,R2
+        </comment>
+        <comment address="2467" color="16711680" crc="C736C3CF">
+          ai	1
+        </comment>
+        <comment address="2469" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2470" color="16711680" crc="4DBD0B28">
+          lr	a,R6
+        </comment>
+        <comment address="2471" color="16711680" crc="9D331CD4">
+          ai	$ff
+        </comment>
+        <comment address="2473" color="16711680" crc="500A1B4C">
+          lr	R6,a
+        </comment>
+        <comment address="2474" color="16711680" crc="BB3CFADB">
+          bz	little_loop_end
+        </comment>
+        <comment address="2476" color="16711680" crc="D3D99E8B">
+          lr	a,R1
+        </comment>
+        <comment address="2477" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2478" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2479" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2480" color="16711680" crc="2F6016F7">
+          JSR	plot_fast_for_paint_picture / di
+        </comment>
+        <comment address="2481" color="16711680" crc="49037539">
+          pi	plot_fast_for_paint_picture
+        </comment>
+        <comment address="2484" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2485" color="16711680" crc="4AD0CF31">
+          lr	a,R2
+        </comment>
+        <comment address="2486" color="16711680" crc="C736C3CF">
+          ai	1
+        </comment>
+        <comment address="2488" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2489" color="16711680" crc="4DBD0B28">
+          lr	a,R6
+        </comment>
+        <comment address="2490" color="16711680" crc="9D331CD4">
+          ai	$ff
+        </comment>
+        <comment address="2492" color="16711680" crc="500A1B4C">
+          lr	R6,a
+        </comment>
+        <comment address="2493" color="16711680" crc="04EC9BCD">
+          bz	little_loop_end
+        </comment>
+        <comment address="2495" color="16711680" crc="D3D99E8B">
+          lr	a,R1
+        </comment>
+        <comment address="2496" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2497" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2498" color="16711680" crc="CE6E8EEF">
+          lr	R1,a
+        </comment>
+        <comment address="2499" color="16711680" crc="2F6016F7">
+          JSR	plot_fast_for_paint_picture / di
+        </comment>
+        <comment address="2500" color="16711680" crc="49037539">
+          pi	plot_fast_for_paint_picture
+        </comment>
+        <comment address="2503" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2504" color="16711680" crc="4AD0CF31">
+          lr	a,R2
+        </comment>
+        <comment address="2505" color="16711680" crc="C736C3CF">
+          ai	1
+        </comment>
+        <comment address="2507" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2508" color="16711680" crc="4DBD0B28">
+          lr	a,R6
+        </comment>
+        <comment address="2509" color="16711680" crc="9D331CD4">
+          ai	$ff
+        </comment>
+        <comment address="2511" color="16711680" crc="500A1B4C">
+          lr	R6,a
+        </comment>
+        <comment address="2512" color="16711680" crc="01F17BCE">
+          bnz	little_loop
+        </comment>
+        <comment address="2514" color="16711680" crc="3DD7FFA7">
+          little_loop_end / lr	a,R3
+        </comment>
+        <comment address="2515" color="16711680" crc="C736C3CF">
+          ai	1
+        </comment>
+        <comment address="2517" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2518" color="16711680" crc="D4B45A92">
+          lr	a,R5
+        </comment>
+        <comment address="2519" color="16711680" crc="9D331CD4">
+          ai	$ff
+        </comment>
+        <comment address="2521" color="16711680" crc="C9034AF6">
+          lr	R5,a
+        </comment>
+        <comment address="2522" color="16711680" crc="3DF29F1F">
+          bnz	big_loop
+        </comment>
+        <comment address="2524" color="16711680" crc="2F6016F7">
+          RTS / di
+        </comment>
+        <comment address="2525" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2526" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2527" color="16711680" crc="A2681B02">
+          lr	kl,a
+        </comment>
+        <comment address="2528" color="16711680" crc="AD68E236">
+          lr	a,s
+        </comment>
+        <comment address="2529" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2530" color="16711680" crc="ABDE5729">
+          lr	pc1,k
+        </comment>
+        <comment address="2531" color="16711680" crc="C603B3C2">
+          pop
+        </comment>
+        <comment address="2532" color="16711680" crc="DCD967BF">
+          include	"helper.inc" / wait_for_interrupt / SUBFUNC / SUBFUNC_NO_EI / lr	k,pc1
+        </comment>
+        <comment address="2533" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2534" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2535" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2536" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2537" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2538" color="16711680" crc="3C0C8EA1">
+          lr	a,qu
+        </comment>
+        <comment address="2539" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2540" color="16711680" crc="4B0BBE37">
+          lr	a,ql
+        </comment>
+        <comment address="2541" color="16711680" crc="A2681B02">
+          lr	kl,a
+        </comment>
+        <comment address="2542" color="16711680" crc="35BAC28A">
+          lr	q,dc
+        </comment>
+        <comment address="2543" color="16711680" crc="E1E89EA7">
+          wait_for_interrupt_again / li	$28
+        </comment>
+        <comment address="2545" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2546" color="16711680" crc="ABDE5729">
+          lr	pc1,k
+        </comment>
+        <comment address="2547" color="16711680" crc="DCD967BF">
+          wait_for_interrupt_loop / lr	k,pc1
+        </comment>
+        <comment address="2548" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2549" color="16711680" crc="9C9F6AE2">
+          ci	$28
+        </comment>
+        <comment address="2551" color="16711680" crc="34596424">
+          bz	wait_for_interrupt_loop
+        </comment>
+        <comment address="2553" color="16711680" crc="97C6B48E">
+          dci	music_timer
+        </comment>
+        <comment address="2556" color="16711680" crc="26D65ADC">
+          lm
+        </comment>
+        <comment address="2557" color="16711680" crc="544F56A6">
+          ni	$3
+        </comment>
+        <comment address="2559" color="16711680" crc="6441A208">
+          bnz	wait_for_interrupt_again
+        </comment>
+        <comment address="2561" color="16711680" crc="42BDF21C">
+          lr	dc,q
+        </comment>
+        <comment address="2562" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2563" color="16711680" crc="3B614AB8">
+          lr	qu,a
+        </comment>
+        <comment address="2564" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2565" color="16711680" crc="4C667A2E">
+          lr	ql,a
+        </comment>
+        <comment address="2566" color="16711680" crc="2F6016F7">
+          RTS / di
+        </comment>
+        <comment address="2567" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2568" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2569" color="16711680" crc="A2681B02">
+          lr	kl,a
+        </comment>
+        <comment address="2570" color="16711680" crc="AD68E236">
+          lr	a,s
+        </comment>
+        <comment address="2571" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2572" color="16711680" crc="ABDE5729">
+          lr	pc1,k
+        </comment>
+        <comment address="2573" color="16711680" crc="C603B3C2">
+          pop
+        </comment>
+        <comment address="2574" color="16711680" crc="DCD967BF">
+          save_clear_screen / in r0 color / in r1 palette / SUBFUNC / SUBFUNC_NO_EI / lr	k,pc1
+        </comment>
+        <comment address="2575" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2576" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2577" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2578" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2579" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2580" color="16711680" crc="82079EB1">
+          clr
+        </comment>
+        <comment address="2581" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2582" color="16711680" crc="82079EB1">
+          save_clear_screen_line_loop / clr
+        </comment>
+        <comment address="2583" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2584" color="16711680" crc="A4DEAE1D">
+          save_clear_screen_loop / plot_fast_save	R0,R2,R3,PORT_5_COPY / lr	A, R0
+        </comment>
+        <comment address="2585" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2586" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2587" color="16711680" crc="A7684C11">
+          as	R2
+        </comment>
+        <comment address="2588" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2589" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2590" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2591" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2592" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2594" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2595" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2596" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2597" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2598" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2600" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2601" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2602" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2603" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2604" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2605" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2606" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2607" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2608" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2609" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2610" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2612" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2614" color="16711680" crc="4AD0CF31">
+          lr	a,R2
+        </comment>
+        <comment address="2615" color="16711680" crc="5F0AE278">
+          inc
+        </comment>
+        <comment address="2616" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2617" color="16711680" crc="EA432B72">
+          ci	104
+        </comment>
+        <comment address="2619" color="16711680" crc="DB91C31E">
+          bnz	save_clear_screen_loop
+        </comment>
+        <comment address="2621" color="16711680" crc="648DAE7F">
+          li	$7a
+        </comment>
+        <comment address="2623" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2624" color="16711680" crc="D3D99E8B">
+          plot_fast_save	R1,R2,R3,PORT_5_COPY / lr	A, R1
+        </comment>
+        <comment address="2625" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2626" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2627" color="16711680" crc="A7684C11">
+          as	R2
+        </comment>
+        <comment address="2628" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2629" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2630" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2631" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2632" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2634" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2635" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2636" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2637" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2638" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2640" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2641" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2642" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2643" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2644" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2645" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2646" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2647" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2648" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2649" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2650" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2652" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2654" color="16711680" crc="1AD5BE0D">
+          ds	2
+        </comment>
+        <comment address="2655" color="16711680" crc="D3D99E8B">
+          lr	a,R1
+        </comment>
+        <comment address="2656" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2657" color="16711680" crc="BE047A60">
+          lr	R4,a
+        </comment>
+        <comment address="2658" color="16711680" crc="A3B36A04">
+          plot_fast_save	R4,R2,R3,PORT_5_COPY / lr	A, R4
+        </comment>
+        <comment address="2659" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2660" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2661" color="16711680" crc="A7684C11">
+          as	R2
+        </comment>
+        <comment address="2662" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2663" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2664" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2665" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2666" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2668" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2669" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2670" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2671" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2672" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2674" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2675" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2676" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2677" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2678" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2679" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2680" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2681" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2682" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2683" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2684" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2686" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2688" color="16711680" crc="F500AE27">
+          lis	1
+        </comment>
+        <comment address="2689" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2690" color="16711680" crc="2060EFC3">
+          lr	3,a
+        </comment>
+        <comment address="2691" color="16711680" crc="6F261BAA">
+          ci	58
+        </comment>
+        <comment address="2693" color="16711680" crc="A4FBCEA5">
+          bnz	save_clear_screen_line_loop
+        </comment>
+        <comment address="2695" color="16711680" crc="2F6016F7">
+          RTS / di
+        </comment>
+        <comment address="2696" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2697" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2698" color="16711680" crc="A2681B02">
+          lr	kl,a
+        </comment>
+        <comment address="2699" color="16711680" crc="AD68E236">
+          lr	a,s
+        </comment>
+        <comment address="2700" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2701" color="16711680" crc="ABDE5729">
+          lr	pc1,k
+        </comment>
+        <comment address="2702" color="16711680" crc="C603B3C2">
+          pop
+        </comment>
+        <comment address="2703" color="16711680" crc="DCD967BF">
+          save_clear_palette / in r1 palette / SUBFUNC / SUBFUNC_NO_EI / lr	k,pc1
+        </comment>
+        <comment address="2704" color="16711680" crc="D202EF8D">
+          lr	a,ku
+        </comment>
+        <comment address="2705" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2706" color="16711680" crc="A505DF1B">
+          lr	a,kl
+        </comment>
+        <comment address="2707" color="16711680" crc="5ED1937E">
+          lr	d,a
+        </comment>
+        <comment address="2708" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2709" color="16711680" crc="82079EB1">
+          clr
+        </comment>
+        <comment address="2710" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2711" color="16711680" crc="648DAE7F">
+          save_clear_palette_loop / li	$7a
+        </comment>
+        <comment address="2713" color="16711680" crc="5767DF55">
+          lr	R2,a
+        </comment>
+        <comment address="2714" color="16711680" crc="D3D99E8B">
+          plot_fast_save	1,2,3,PORT_5_COPY / lr	A, 1
+        </comment>
+        <comment address="2715" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2716" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2717" color="16711680" crc="A7684C11">
+          as	2
+        </comment>
+        <comment address="2718" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2719" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2720" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2721" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2722" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2724" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2725" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2726" color="16711680" crc="D06F7C87">
+          as	3
+        </comment>
+        <comment address="2727" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2728" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2730" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2731" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2732" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2733" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2734" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2735" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2736" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2737" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2738" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2739" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2740" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2742" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2744" color="16711680" crc="1AD5BE0D">
+          ds	R2
+        </comment>
+        <comment address="2745" color="16711680" crc="D3D99E8B">
+          lr	a,R1
+        </comment>
+        <comment address="2746" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2747" color="16711680" crc="BE047A60">
+          lr	R4,a
+        </comment>
+        <comment address="2748" color="16711680" crc="A3B36A04">
+          plot_fast_save	4,2,3,PORT_5_COPY / lr	A, 4
+        </comment>
+        <comment address="2749" color="16711680" crc="6E646C97">
+          outs	1
+        </comment>
+        <comment address="2750" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2751" color="16711680" crc="A7684C11">
+          as	2
+        </comment>
+        <comment address="2752" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2753" color="16711680" crc="1E0E9818">
+          outs	4
+        </comment>
+        <comment address="2754" color="16711680" crc="2F6016F7">
+          di
+        </comment>
+        <comment address="2755" color="16711680" crc="AA05262F">
+          lr	a,PORT_5_COPY
+        </comment>
+        <comment address="2756" color="16711680" crc="5622C5AC">
+          ni	$c0
+        </comment>
+        <comment address="2758" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2759" color="16711680" crc="856A5AA8">
+          lis	4
+        </comment>
+        <comment address="2760" color="16711680" crc="D06F7C87">
+          as	3
+        </comment>
+        <comment address="2761" color="16711680" crc="C16E77DB">
+          com
+        </comment>
+        <comment address="2762" color="16711680" crc="7B202A21">
+          ni	$3f
+        </comment>
+        <comment address="2764" color="16711680" crc="7CD385C7">
+          xs	PORT_5_COPY
+        </comment>
+        <comment address="2765" color="16711680" crc="B7B2364B">
+          lr	PORT_5_COPY,a
+        </comment>
+        <comment address="2766" color="16711680" crc="6909A88E">
+          outs	5
+        </comment>
+        <comment address="2767" color="16711680" crc="58672661">
+          ei
+        </comment>
+        <comment address="2768" color="16711680" crc="6B643B84">
+          lis	6
+        </comment>
+        <comment address="2769" color="16711680" crc="BFDF0B66">
+          sl	4
+        </comment>
+        <comment address="2770" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2771" color="16711680" crc="56BCAE53">
+          sl	1
+        </comment>
+        <comment address="2772" color="16711680" crc="19635C01">
+          outs	0
+        </comment>
+        <comment address="2773" color="16711680" crc="6B643B84">
+          plotwait / lis	6
+        </comment>
+        <comment address="2774" color="16711680" crc="9D331CD4">
+          .Delayplotwait / ai	$ff
+        </comment>
+        <comment address="2776" color="16711680" crc="97F8D340">
+          bnz	.Delayplotwait
+        </comment>
+        <comment address="2778" color="16711680" crc="F500AE27">
+          lis	1
+        </comment>
+        <comment address="2779" color="16711680" crc="D06F7C87">
+          as	R3
+        </comment>
+        <comment address="2780" color="16711680" crc="2060EFC3">
+          lr	R3,a
+        </comment>
+        <comment address="2781" color="16711680" crc="6F261BAA">
+          ci	58
+        </comment>
+        <comment address="2783" color="16711680" crc="01F17BCE">
+          bnz	save_clear_palette_loop
+        </comment>
+        <comment address="2785" color="16711680" crc="2F6016F7">
+          RTS / di
+        </comment>
+        <comment address="2786" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2787" color="16711680" crc="DA6FD2A0">
+          lr	a,i
+        </comment>
+        <comment address="2788" color="16711680" crc="A2681B02">
+          lr	kl,a
+        </comment>
+        <comment address="2789" color="16711680" crc="AD68E236">
+          lr	a,s
+        </comment>
+        <comment address="2790" color="16711680" crc="D56F2B94">
+          lr	ku,a
+        </comment>
+        <comment address="2791" color="16711680" crc="ABDE5729">
+          lr	pc1,k
+        </comment>
+        <comment address="2792" color="16711680" crc="C603B3C2">
+          pop
+        </comment>
+        <comment address="2793" color="16711680" crc="69E69B98">
+          MAC	delay / li	{1} / lr	R5,a / .delay1 / LI	$00	;$008f - parameter in R5, uses A / .dlyloop / inc		; / BNZ	.dlyloop	; / DS	R5	; / BNZ	.delay1	; / ENDM / signature / 1234567890ABCDEF0 / 54*	      .byte.b	"   TRSI in 2025  "	; 16-byte signature
+        </comment>
+    </cpu>
+  </system>
+</mamecommentfile>

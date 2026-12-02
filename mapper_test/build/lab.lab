@@ -1,0 +1,93 @@
+--- Symbol List (sorted by symbol)
+0.next_pal_row           08d0              (R )
+10.Delayplotwait         0891              (R )
+13.change_order          08e3              (R )
+13.no_change_order       08e2              (R )
+15.Delayplotwait         08fd              (R )
+17.Delayplotwait         091e              (R )
+3.change_order           001e ????         (R )
+3.no_change_order        001d ????         (R )
+30.Delayplotwait         016d ????         (R )
+32.Delayplotwait         0195 ????         (R )
+34.Delayplotwait         01b7 ????         (R )
+39.Delayplotwait         01ef ????         (R )
+40.Delayplotwait         0a32              (R )
+41.Delayplotwait         0211 ????         (R )
+42.Delayplotwait         0a5a              (R )
+44.Delayplotwait         0a7c              (R )
+49.Delayplotwait         0ab4              (R )
+5.Delayplotwait          0038 ????         (R )
+51.Delayplotwait         0ad6              (R )
+6.Delayplotwait          0835              (R )
+7.Delayplotwait          0059 ????         (R )
+8.Delayplotwait          0862              (R )
+big_loop                 096e              (R )
+BIOS_CLEAR_SCREEN        00d0                  
+BIOS_DELAY               008f                  
+BIOS_DRAW_CHARACTER      0679                  
+BIOS_POP_K               011e                  
+BIOS_PUSH_K              0107                  
+cartridge.init           0800                  
+COLOR_BACKGROUND         00c0              (R )
+COLOR_BLUE               0080              (R )
+COLOR_GREEN              0000              (R )
+COLOR_RED                0040              (R )
+COLOUR_BACKGROUND        00c0                  
+COLOUR_BLUE              0080                  
+COLOUR_GREEN             0000                  
+COLOUR_RES               0040                  
+draw_line1               0812              (R )
+draw_line2               086e                  
+draw_line3               083f                  
+game_size                0040                  
+INCLUDE_DEPRECATED       0000 ????         (R )
+line1                    081b              (R )
+line1a                   0815              (R )
+line2                    0877              (R )
+line3                    0848              (R )
+line3a                   0842              (R )
+little_loop              0988              (R )
+little_loop_end          09d2              (R )
+mapper_endless           089b              (R )
+mapper_main              080d              (R )
+move1                    2807                  
+move2                    2808                  
+move3                    2809                  
+music_counter            2801                  
+music_note               2802                  
+music_pattern            2804                  
+music_timer              2800              (R )
+NoNo_PortSave            0000 ????         (R )
+paint_picture            0961                  
+paint_picture_clip       0958                  
+paint_picture_in         096a              (R )
+plot_fast_for_paint_picture 0931              (R )
+PORT_5_COPY              0008              (R )
+R0                       0000              (R )
+R1                       0001              (R )
+R10                      000a                  
+R11                      000b                  
+R2                       0002              (R )
+R3                       0003              (R )
+R4                       0004              (R )
+R5                       0005              (R )
+R6                       0006              (R )
+R7                       0007              (R )
+R8                       0000 ????             
+ram                      2800                  
+repeat                   2806                  
+save_clear_palette       0a8f                  
+save_clear_palette_loop  0a97              (R )
+save_clear_screen        0a0e                  
+save_clear_screen_line_loop 0a16              (R )
+save_clear_screen_loop   0a18              (R )
+set_palette              08c5                  
+signature                0ae9                  
+STANDALONE               0000              (R )
+USE_MEM_STACK            0000 ????         (R )
+VERSION_CHANNELF         0065                  
+VERSION_VES              0065                  
+wait_for_interrupt       09e4                  
+wait_for_interrupt_again 09ef              (R )
+wait_for_interrupt_loop  09f3              (R )
+--- End of Symbol List.

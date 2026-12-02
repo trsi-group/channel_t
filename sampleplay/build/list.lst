@@ -1,0 +1,1051 @@
+------- FILE sampleplay.asm LEVEL 1 PASS 3
+      1  09f6 ????
+      2  09f6 ????						; TRSIs Channel F Cartridge Demo
+      3  09f6 ????						; Displays a logo with a walking bar
+      4  09f6 ????
+      5  09f6 ????				      processor	f8
+      6  09f6 ????
+      7  09f6 ????						;===========================================================================
+      8  09f6 ????						; Configuration
+      9  09f6 ????						;===========================================================================
+     10  09f6 ????
+     11  09f6 ????	       00 40	   game_size  =	64	; game size in kilobytes
+     12  09f6 ????
+     13  09f6 ????	       00 04	   reapeat_part_count =	4	; how often the bar will go up-down, before part ends
+     14  09f6 ????
+     15  09f6 ????				      IFCONST	STANDALONE
+     16  09f6 ????
+     17  09f6 ????
+     18  09f6 ????						;===========================================================================
+     19  09f6 ????						; VES Header
+     20  09f6 ????						;===========================================================================
+     21  09f6 ????
+------- FILE Ves.h LEVEL 2 PASS 3
+      0  09f6 ????				      include	"Ves.h"
+      1  09f6 ????						; VES.H
+      2  09f6 ????						; Fairchild Channel F Header
+      3  09f6 ????						; Version 1.01, 2/NOVEMBER/2004
+      4  09f6 ????
+      5  09f6 ????	       00 65	   VERSION_CHANNELF =	101
+      6  09f6 ????	       00 65	   VERSION_VES =	101
+      7  09f6 ????
+      8  09f6 ????						; THIS IS A PRELIMINARY RELEASE OF *THE* "STANDARD" VES.H
+      9  09f6 ????						; THIS FILE IS EXPLICITLY SUPPORTED AS A DASM-PREFERRED COMPANION FILE
+     10  09f6 ????						; PLEASE DO *NOT* REDISTRIBUTE THIS FILE!
+     11  09f6 ????						;
+     12  09f6 ????						; This file defines hardware registers and memory mapping for the
+     13  09f6 ????						; Fairchild Channel-F. It is distributed as a companion machine-specific support package
+     14  09f6 ????						; for the DASM compiler. Updates to this file, DASM, and associated tools are
+     15  09f6 ????						; available at at http://www.atari2600.org/dasm
+     16  09f6 ????						;
+     17  09f6 ????						; Many thanks to the original author(s) of this file, and to everyone who has
+     18  09f6 ????						; contributed to understanding the Channel-F.	If you take issue with the
+     19  09f6 ????						; contents, or naming of registers, please write to me (atari2600@taswegian.com)
+     20  09f6 ????						; with your views.  Please contribute, if you think you can improve this
+     21  09f6 ????						; file!
+     22  09f6 ????						;
+     23  09f6 ????						; Latest Revisions...
+     24  09f6 ????						; 1.01   2/NOV/2004	Kevin Lipe's version (combined macro/header)
+     25  09f6 ????						;			renamed to VES.H
+     26  09f6 ????						;			alternates provided for deprecated equates
+     27  09f6 ????						;			ALL hardware/BIOS equates now in uppercase and prefixed
+     28  09f6 ????						; 1.00  31/OCT/2004	- initial release
+     29  09f6 ????
+     30  09f6 ????
+     31  09f6 ????
+     32  09f6 ????						; Please contribute Channel-F header code to atari2600@taswegian.com
+     33  09f6 ????
+     34  09f6 ????
+     35  09f6 ????
+     36  09f6 ????						;INCLUDE_DEPRECATED		     ; remove to DISABLE deprecated equates
+     37  09f6 ????
+     38  09f6 ????
+     39  09f6 ????						;-------------------------------------------------------------------------------
+     40  09f6 ????						; BIOS Calls
+     41  09f6 ????						;------------------------
+     42  09f6 ????
+     43  09f6 ????	       00 d0	   BIOS_CLEAR_SCREEN =	$00d0	; uses r31
+     44  09f6 ????	       00 8f	   BIOS_DELAY =	$008f
+     45  09f6 ????	       01 07	   BIOS_PUSH_K =	$0107	; used to allow more subroutine stack space
+     46  09f6 ????	       01 1e	   BIOS_POP_K =	$011e
+     47  09f6 ????	       06 79	   BIOS_DRAW_CHARACTER =	$0679
+     48  09f6 ????
+     49  09f6 ????						;-------------------------------------------------------------------------------
+     50  09f6 ????						; Colors
+     51  09f6 ????
+     52  09f6 ????	       00 40	   COLOR_RED  =	$40
+     53  09f6 ????	       00 80	   COLOR_BLUE =	$80
+     54  09f6 ????	       00 00	   COLOR_GREEN =	$00
+     55  09f6 ????	       00 c0	   COLOR_BACKGROUND =	$C0
+     56  09f6 ????
+     57  09f6 ????						; Alternate (European) spellings...
+     58  09f6 ????
+     59  09f6 ????	       00 40	   COLOUR_RES =	COLOR_RED
+     60  09f6 ????	       00 80	   COLOUR_BLUE =	COLOR_BLUE
+     61  09f6 ????	       00 00	   COLOUR_GREEN =	COLOR_GREEN
+     62  09f6 ????	       00 c0	   COLOUR_BACKGROUND =	COLOR_BACKGROUND
+     63  09f6 ????
+     64  09f6 ????						;-------------------------------------------------------------------------------
+     65  09f6 ????						; DEPRECATED equates.
+     66  09f6 ????						; These present to be compatible with existing equate usage.  
+     67  09f6 ????						; DO NOT USE THESE IN NEW CODE -- WE WANT TO GET RID OF THEM!
+     68  09f6 ????
+     69  09f6 ????			  -	      IFCONST	INCLUDE_DEPRECATED
+     70  09f6 ????			  -
+     71  09f6 ????			  -clrscrn    =	BIOS_CLEAR_SCREEN	; DEPRECATED!
+     72  09f6 ????			  -delay      =	BIOS_DELAY	; DEPRECATED!
+     73  09f6 ????			  -pushk      =	BIOS_PUSH_K	; DEPRECATED!
+     74  09f6 ????			  -popk       =	BIOS_POP_K	; DEPRECATED!
+     75  09f6 ????			  -drawchar   =	BIOS_DRAW_CHARACTER	; DEPRECATED!
+     76  09f6 ????			  -
+     77  09f6 ????			  -red	      =	COLOR_RED	; DEPRECATED!
+     78  09f6 ????			  -blue       =	COLOR_BLUE	; DEPRECATED
+     79  09f6 ????			  -green      =	COLOR_GREEN	; DEPRECATED
+     80  09f6 ????			  -bkg	      =	COLOR_BACKGROUND	; DEPRECATED
+     81  09f6 ????			  -
+     82  09f6 ????				      ENDIF
+     83  09f6 ????
+     84  09f6 ????						;------------------------
+     85  09f6 ????						; Schach RAM
+     86  09f6 ????						;------------------------
+     87  09f6 ????	       28 00	   ram	      =	$2800	;location of RAM available in Schach cartridge
+     88  09f6 ????
+     89  09f6 ????						;===================================================================
+     90  09f6 ????						; M A C R O S
+     91  09f6 ????						;===================================================================
+     92  09f6 ????
+     93  09f6 ????						;-------------------------
+     94  09f6 ????						; CARTRIDGE_START
+     95  09f6 ????						; Original Author: Sean Riddle
+     96  09f6 ????						; Inserts the $55 that signals a valid Channel F cartridge and an
+     97  09f6 ????						; unused byte, which places the VES at the cartridge entry point, $802.
+     98  09f6 ????
+     99  09f6 ????				      MAC	cartridge_start
+    100  09f6 ????				      .byte	$55, $00	; valid cart indicator, unused byte
+    101  09f6 ????				      ENDM
+    102  09f6 ????
+    103  09f6 ????						;-------------------------
+    104  09f6 ????						; CARTRIDGE_INIT
+    105  09f6 ????						; Original Author: Sean Riddle
+    106  09f6 ????						; Initalizes the hardware and clears the complement flag.
+    107  09f6 ????
+    108  09f6 ????				      MAC	cartridge_init
+    109  09f6 ????						; initalize the hardware
+    110  09f6 ????				      lis	0
+    111  09f6 ????				      outs	1
+    112  09f6 ????				      outs	4
+    113  09f6 ????				      outs	5
+    114  09f6 ????				      outs	0
+    115  09f6 ????
+    116  09f6 ????						; clear the complement flag (r32)
+    117  09f6 ????				      lisu	4
+    118  09f6 ????				      lisl	0
+    119  09f6 ????				      lr	S, A
+    120  09f6 ????				      ENDM
+    121  09f6 ????
+    122  09f6 ????						;-------------------------
+    123  09f6 ????						; PROMPTS_NO_T
+    124  09f6 ????						; Original Author: Sean Riddle
+    125  09f6 ????						; This code functions the same as the "prompts" section of the BIOS,
+    126  09f6 ????						; but this code doesn't have a "T?" prompt, so it's useful in games that
+    127  09f6 ????						; don't have time limits or settings.
+    128  09f6 ????
+    129  09f6 ????				      MAC	prompts_not
+    130  09f6 ????			   prompts    SUBROUTINE
+    131  09f6 ????				      LR	K,P	; 
+    132  09f6 ????				      PI	pushk	; 
+    133  09f6 ????			   .prompts2  LI	$85	; red 5 (S)
+    134  09f6 ????				      LR	$0,A	; 
+    135  09f6 ????				      PI	prompt	; 
+    136  09f6 ????				      LR	A,$4	; 
+    137  09f6 ????				      CI	$08	; is it button 4, Start?
+    138  09f6 ????				      BF	$4,.notbut4	; no, check others
+    139  09f6 ????			   .notbut2
+    140  09f6 ????				      PI	popk	; yes, return
+    141  09f6 ????				      PK		; 
+    142  09f6 ????
+    143  09f6 ????			   .notbut4   CI	$02	; is it button 2, Mode?
+    144  09f6 ????				      BF	$4,.notbut2	; 
+    145  09f6 ????				      LI	$8e	; red M
+    146  09f6 ????				      LR	$0,A	; 
+    147  09f6 ????				      PI	prompt	; 
+    148  09f6 ????				      LISU	3	; 
+    149  09f6 ????				      LISL	6	; 
+    150  09f6 ????				      LR	A,(IS)	; 
+    151  09f6 ????				      as	4	;add the mode to the game #
+    152  09f6 ????				      LR	(IS),A	; 
+    153  09f6 ????				      BF	$0,.prompts2	; 
+    154  09f6 ????				      ENDM
+    155  09f6 ????
+    156  09f6 ????						;-------------------------
+    157  09f6 ????						; SETISAR
+    158  09f6 ????						; Original Author: Blackbird
+    159  09f6 ????						; Sets the ISAR to a register number, using lisu and lisl
+    160  09f6 ????
+    161  09f6 ????				      MAC	setisar
+    162  09f6 ????				      lisu	[[{1}] >> 3]
+    163  09f6 ????				      lisl	[[{1}] & %111]
+    164  09f6 ????				      ENDM
+    165  09f6 ????						;-------------------------------------------------------------------------------
+    166  09f6 ????						; The following required for back-compatibility with code which does not use
+    167  09f6 ????						; segments.
+    168  09f6 ????
+    169  09f6 ????				      SEG
+    170  09f6 ????
+    171  09f6 ????						; EOF
+------- FILE sampleplay.asm
+------- FILE save_jsr.inc LEVEL 2 PASS 3
+      0  09f6 ????				      include	"save_jsr.inc"
+      1  09f6 ????
+      2  09f6 ????						;USE_MEM_STACK = 1    ; uncomment this to use Stck in memory, instead of ISAR
+      3  09f6 ????
+      4  09f6 ????				      MAC	jsr
+      5  09f6 ????				      di
+      6  09f6 ????				      pi	{1}
+      7  09f6 ????				      ei
+      8  09f6 ????				      ENDM
+      9  09f6 ????
+     10  09f6 ????			  -	      IFCONST	USE_MEM_STACK
+     30  09f6 ????			  -	      ENDM
+     31  09f6 ????			  -
+     53  09f6 ????			  -	      ENDM
+     54  09f6 ????			  -
+     55  09f6 ????				      ELSE
+     56  09f6 ????				      MAC	subfunc_no_ei
+     57  09f6 ????				      lr	k,pc1
+     58  09f6 ????				      lr	a,ku
+     59  09f6 ????				      lr	d,a	; (ISAR--) = a
+     60  09f6 ????				      lr	a,kl
+     61  09f6 ????				      lr	d,a	; (ISAR--) = a
+     62  09f6 ????				      ENDM
+     63  09f6 ????
+     64  09f6 ????				      MAC	subfunc
+     65  09f6 ????				      SUBFUNC_NO_EI
+     66  09f6 ????				      ei
+     67  09f6 ????				      ENDM
+     68  09f6 ????
+     69  09f6 ????				      MAC	rts
+     70  09f6 ????				      di
+     71  09f6 ????				      lr	a,i	; only ISAR++
+     72  09f6 ????				      lr	a,i	; a = (ISAR++)
+     73  09f6 ????				      lr	kl,a
+     74  09f6 ????				      lr	a,s	; a = (ISAR)
+     75  09f6 ????				      lr	ku,a
+     76  09f6 ????				      lr	pc1,k
+     77  09f6 ????				      pop
+     78  09f6 ????				      ENDM
+     79  09f6 ????				      ENDIF
+     80  09f6 ????
+     81  09f6 ????
+     82  09f6 ????
+     83  09f6 ????				      MAC	init_isar
+     84  09f6 ????				      SETISAR	$3f	;init stack
+     85  09f6 ????				      li	$3a
+     86  09f6 ????				      lr	PORT_5_COPY,a
+     87  09f6 ????				      ENDM
+------- FILE sampleplay.asm
+------- FILE mem.inc LEVEL 2 PASS 3
+      0  09f6 ????				      include	"mem.inc"
+      1  09f6 ????						; --------------------------------------------------------------------------------
+      2  09f6 ????						; Memory definitions
+      3  09f6 ????						; --------------------------------------------------------------------------------
+      4  09f6 ????
+      5  09f6 ????
+      6  09f6 ????	       28 00	   irq_counter =	$2800	; used in IRQ routine
+      7  09f6 ????	       28 02	   music_note =	$2802	; pointer to musicdata , used in IRQ routine
+      8  09f6 ????
+      9  09f6 ????	       28 04	   stack_pointer =	$2804	; used in jsr and rts to save the return address in memory instead of ISAR
+     10  09f6 ????	       28 06	   repeat     =	$2806	; used in bareffect and mainloop
+     11  09f6 ????
+     12  09f6 ????	       29 00	   stack_base =	$2900	; used in jsr and rts to save the return address in memory instead of ISAR
+     13  09f6 ????
+     14  09f6 ????
+     15  09f6 ????	       00 08	   PORT_5_COPY =	8	;register 8
+------- FILE sampleplay.asm
+     25  09f6 ????						;===========================================================================
+     26  09f6 ????						; Program Entry
+     27  09f6 ????						;===========================================================================
+     28  09f6 ????
+     29  09f6 ????						;---------------------------------------------------------------------------
+     30  09f6 ????						; Cartridge Initalization unsing macros from ves.h
+     31  09f6 ????						;---------------------------------------------------------------------------
+     32  09f6 ????
+     33  0800					      org	$800
+     34  0800
+     35  0800				   cartridge.init
+     36  0800							; initalize the system
+      0  0800					      CARTRIDGE_START
+      1  0800		       55 00		      .byte.b	$55, $00
+      0  0802					      CARTRIDGE_INIT
+      1  0802
+      2  0802		       70		      lis	0
+      3  0803		       b1		      outs	1
+      4  0804		       b4		      outs	4
+      5  0805		       b5		      outs	5
+      6  0806		       b0		      outs	0
+      7  0807
+      8  0807
+      9  0807		       64		      lisu	4
+     10  0808		       68		      lisl	0
+     11  0809		       5c		      lr	S, A
+     39  080a
+     40  080a					      ENDIF
+     41  080a
+     42  080a		       29 09 a5 	      jmp	sampleplay_in
+     43  080d
+     44  080d					      IFCONST	STANDALONE
+     45  080d
+------- FILE irq.inc LEVEL 2 PASS 3
+      0  080d					      include	"irq.inc"
+      1  080d							;---------------------------------------------------------------------------
+      2  080d							; irq service . Bit 7 of address must be 0 , because its a timer irq
+      3  080d							; What the heck did that guys thought ....
+      4  080d							;---------------------------------------------------------------------------
+      5  080d
+      6  080d		       00 01	   USE_OLD_IRQ_STACK =	1	; uncomment for stack in MEMORY, else for stack in ISAR
+      7  080d		       28 20	   IRQ_STACK  =	$2820
+      8  080d
+      9  080d					      MAC	init_music_pointer
+     10  080d					      li	<music_data	; lower byte of pointer
+     11  080d					      lr	HL,a	; store it
+     12  080d					      li	>music_data	; higher byte of pointer
+     13  080d					      lr	HU,a	; store it
+     14  080d					      ENDM
+     15  080d
+     16  080d
+     17  080d				   irq_routine
+     18  080d
+     19  080d					      IFCONST	USE_OLD_IRQ_STACK
+     20  080d
+     21  080d		       1e		      lr	j,w	; save status
+     22  080e		       11		      lr	h,dc	; save DC0
+     23  080f		       2a 28 20 	      dci	IRQ_STACK
+     24  0812		       17		      st		; save A
+     25  0813		       4b		      lr	a,hl
+     26  0814		       17		      st
+     27  0815		       4a		      lr	a,hu
+     28  0816		       17		      st
+     29  0817		       49		      lr	a,j
+     30  0818		       17		      st		; save J
+     31  0819
+     32  0819				  -	      ELSE
+     33  0819				  -
+     34  0819				  -	      lisu	$30 >> 3
+     35  0819				  -	      lr	d,a	; (ISAR--) = a  ;save accu
+     36  0819				  -	      lr	a,j	;
+     37  0819				  -	      lr	d,a	; (ISAR--) = j  ; save j
+     38  0819				  -	      lr	a,HL
+     39  0819				  -	      lr	d,a	; (ISAR--) = r10
+     40  0819				  -	      lr	a,HU
+     41  0819				  -	      lr	d,a	; (ISAR--) = r11
+     42  0819				  -	      lr	h,dc	; get dc
+     43  0819				  -	      lr	a,HL
+     44  0819				  -	      lr	d,a	; (ISAR--) = dc0_l
+     45  0819				  -	      lr	a,HU
+     46  0819				  -	      lr	d,a	; (ISAR--) = dc0_h
+     47  0819				  -
+     48  0819				  -	      lr	j,w
+     49  0819				  -
+     50  0819					      ENDIF
+     51  0819
+     52  0819							;increment IRQ counter
+     53  0819		       20 01		      li	$01
+     54  081b		       2a 28 00 	      dci	irq_counter
+     55  081e		       88		      am
+     56  081f		       2a 28 00 	      dci	irq_counter
+     57  0822		       17		      st
+     58  0823		       8d		      cm
+     59  0824		       94 2b		      bnz	irq_end
+     60  0826		       2a 28 02 	      dci	music_note
+     61  0829		       16		      lm
+     62  082a		       5b		      lr	HL,a
+     63  082b		       16		      lm
+     64  082c		       5a		      lr	HU,a
+     65  082d		       10		      lr	dc,h
+     66  082e
+     67  082e							; or with the vertical address
+     68  082e		       48		      lr	a,PORT_5_COPY
+     69  082f		       21 3f		      ni	$3f
+     70  0831		       8b		      om		; "or" note, hopefully only upper bit set
+     71  0832		       58		      lr	PORT_5_COPY,a
+     72  0833							; outs $05  ; Write to SoundOutput
+     73  0833
+     74  0833		       16		      lm
+     75  0834		       11		      lr	h,dc	; fetch back incremented dc
+     76  0835		       25 00		      ci	$00
+     77  0837		       94 0a		      bnz	no_song_end
+      0  0839					      INIT_MUSIC_POINTER
+      1  0839		       20 9c		      li	<music_data
+      2  083b		       5b		      lr	HL,a
+      3  083c		       20 08		      li	>music_data
+      4  083e		       5a		      lr	HU,a
+     79  083f		       10		      lr	dc,h
+     80  0840		       20 a0		      li	$A0
+     81  0842				   no_song_end
+     82  0842		       14		      sr	4	; TODO : put correct value into export of song
+     83  0843		       11		      lr	h,dc	; save DC to h
+     84  0844		       2a 28 00 	      dci	irq_counter	; music_counter is one behind irq_counter
+     85  0847		       88		      am
+     86  0848		       17		      st
+     87  0849
+     88  0849		       2a 28 02 	      dci	music_note	; store music pointer
+     89  084c		       4b		      lr	a,HL
+     90  084d		       17		      st
+     91  084e		       4a		      lr	a,HU
+     92  084f		       17		      st
+     93  0850
+     94  0850				   irq_end
+     95  0850
+     96  0850
+     97  0850
+     98  0850							; not sure if we have to reload the timer.
+     99  0850							; documentation says yes, but it works without it
+    100  0850
+    101  0850		       20 e7		      li	$e7	; Counter tick of 63 for 50Hz
+    102  0852							; see counter to value translation table
+    103  0852		       bb		      outs	$b	;Timer count
+    104  0853		       20 03		      li	%00000011	; enable timer-counter and irqs
+    105  0855		       ba		      outs	$a
+    106  0856
+    107  0856					      IFCONST	USE_OLD_IRQ_STACK
+    108  0856		       2a 28 21 	      dci	IRQ_STACK+1
+    109  0859		       16		      lm
+    110  085a		       5b		      lr	hl,a
+    111  085b		       16		      lm
+    112  085c		       5a		      lr	hu,a
+    113  085d		       16		      lm
+    114  085e		       59		      lr	j,a
+    115  085f
+    116  085f		       1d		      lr	w,j	; restore status
+    117  0860		       2a 28 20 	      dci	IRQ_STACK
+    118  0863		       16		      lm		; restore a
+    119  0864		       10		      lr	dc,h	; restore dc0
+    120  0865
+    121  0865				  -	      ELSE
+    122  0865				  -
+    123  0865				  -	      lr	a,i	; dummy = (ISAR++)
+    124  0865				  -
+    125  0865				  -	      lr	a,i	; dc0 = (ISAR++)
+    126  0865				  -	      lr	HU,a
+    127  0865				  -	      lr	a,i
+    128  0865				  -	      lr	HL,a
+    129  0865				  -	      lr	dc,h
+    130  0865				  -	      lr	a,i	; HU = (ISAR++)
+    131  0865				  -	      lr	HU,a
+    132  0865				  -	      lr	a,i	; HL = (ISAR++)
+    133  0865				  -	      lr	HL,a
+    134  0865				  -	      lr	a,i	; j = (ISAR++)
+    135  0865				  -	      lr	j,a
+    136  0865				  -	      lr	a,s	; a = (ISAR)
+    137  0865				  -
+    138  0865					      ENDIF
+    139  0865		       1b		      ei		; reenble irq
+    140  0866
+    141  0866		       1c		      pop
+    142  0867
+    143  0867
+    144  0867				   enable_timer
+      0  0867					      SUBFUNC
+      0  0867					      SUBFUNC_NO_EI
+      1  0867		       08		      lr	k,pc1
+      2  0868		       00		      lr	a,ku
+      3  0869		       5e		      lr	d,a
+      4  086a		       01		      lr	a,kl
+      5  086b		       5e		      lr	d,a
+      2  086c		       1b		      ei
+    146  086d
+    147  086d		       20 00		      li	0	; intialize counter to 0
+    148  086f		       2a 28 00 	      dci	irq_counter
+    149  0872		       17		      st
+    150  0873		       20 0a		      li	10
+    151  0875		       17		      st
+    152  0876							; set IRQ vector
+    153  0876		       20 08		      li	>irq_routine
+    154  0878		       b8		      outs	$8
+    155  0879		       20 0d		      li	<irq_routine
+    156  087b		       b9		      outs	$9
+    157  087c		       20 e7		      li	$e7	; Counter tick of 63 for 50Hz
+    158  087e							; see counter to value translation table
+    159  087e		       bb		      outs	$b	;Timer count
+    160  087f		       20 03		      li	%00000011	; enable timer-counter and irqs
+    161  0881		       ba		      outs	$a
+    162  0882
+    163  0882		       1b		      ei		; enable interrupts
+      0  0883					      RTS
+      1  0883		       1a		      di
+      2  0884		       4d		      lr	a,i
+      3  0885		       4d		      lr	a,i
+      4  0886		       05		      lr	kl,a
+      5  0887		       4c		      lr	a,s
+      6  0888		       04		      lr	ku,a
+      7  0889		       09		      lr	pc1,k
+      8  088a		       1c		      pop
+    165  088b
+    166  088b				   disable_timer
+      0  088b					      SUBFUNC
+      0  088b					      SUBFUNC_NO_EI
+      1  088b		       08		      lr	k,pc1
+      2  088c		       00		      lr	a,ku
+      3  088d		       5e		      lr	d,a
+      4  088e		       01		      lr	a,kl
+      5  088f		       5e		      lr	d,a
+      2  0890		       1b		      ei
+    168  0891
+    169  0891		       20 00		      li	%00000000	; disable timer-counter and irqs
+    170  0893		       ba		      outs	$a
+    171  0894
+      0  0894					      RTS
+      1  0894		       1a		      di
+      2  0895		       4d		      lr	a,i
+      3  0896		       4d		      lr	a,i
+      4  0897		       05		      lr	kl,a
+      5  0898		       4c		      lr	a,s
+      6  0899		       04		      lr	ku,a
+      7  089a		       09		      lr	pc1,k
+      8  089b		       1c		      pop
+------- FILE sampleplay.asm
+     47  089c				   music_data		; dummy
+------- FILE helper.inc LEVEL 2 PASS 3
+      0  089c					      include	"helper.inc"
+      1  089c				   wait_for_interrupt
+      0  089c					      SUBFUNC
+      0  089c					      SUBFUNC_NO_EI
+      1  089c		       08		      lr	k,pc1
+      2  089d		       00		      lr	a,ku
+      3  089e		       5e		      lr	d,a
+      4  089f		       01		      lr	a,kl
+      5  08a0		       5e		      lr	d,a
+      2  08a1		       1b		      ei
+      3  08a2
+      4  08a2		       2c		      xdc
+      5  08a3		       2a 28 00 	      dci	irq_counter
+      6  08a6		       16		      lm
+      7  08a7				   wait_for_interrupt_loop
+      8  08a7		       2a 28 00 	      dci	irq_counter
+      9  08aa		       8d		      cm
+     10  08ab		       84 fb		      bz	wait_for_interrupt_loop
+     11  08ad		       2c		      xdc
+      0  08ae					      RTS
+      1  08ae		       1a		      di
+      2  08af		       4d		      lr	a,i
+      3  08b0		       4d		      lr	a,i
+      4  08b1		       05		      lr	kl,a
+      5  08b2		       4c		      lr	a,s
+      6  08b3		       04		      lr	ku,a
+      7  08b4		       09		      lr	pc1,k
+      8  08b5		       1c		      pop
+     13  08b6
+     14  08b6				   save_clear_screen
+     15  08b6							;in r0 color
+     16  08b6							;in r1 palette
+     17  08b6
+      0  08b6					      SUBFUNC
+      0  08b6					      SUBFUNC_NO_EI
+      1  08b6		       08		      lr	k,pc1
+      2  08b7		       00		      lr	a,ku
+      3  08b8		       5e		      lr	d,a
+      4  08b9		       01		      lr	a,kl
+      5  08ba		       5e		      lr	d,a
+      2  08bb		       1b		      ei
+     19  08bc		       70		      clr
+     20  08bd		       53		      lr	3,a
+     21  08be				   save_clear_screen_line_loop
+     22  08be		       70		      clr
+     23  08bf		       52		      lr	2,a
+     24  08c0				   save_clear_screen_loop
+      0  08c0					      plot_fast_save	0,2,3,PORT_5_COPY
+      1  08c0
+      2  08c0		       40		      lr	A, 0
+      3  08c1		       b1		      outs	1
+      4  08c2
+      5  08c2
+      6  08c2		       74		      lis	4
+      7  08c3		       c2		      as	2
+      8  08c4		       18		      com
+      9  08c5		       b4		      outs	4
+     10  08c6
+     11  08c6		       1a		      di
+     12  08c7		       48		      lr	a,PORT_5_COPY
+     13  08c8		       21 c0		      ni	$c0
+     14  08ca		       58		      lr	PORT_5_COPY,a
+     15  08cb
+     16  08cb		       74		      lis	4
+     17  08cc		       c3		      as	3
+     18  08cd		       18		      com
+     19  08ce		       21 3f		      ni	$3f
+     20  08d0		       e8		      xs	PORT_5_COPY
+     21  08d1		       58		      lr	PORT_5_COPY,a
+     22  08d2		       b5		      outs	5
+     23  08d3		       1b		      ei
+     24  08d4
+     25  08d4
+     26  08d4		       76		      lis	6
+     27  08d5		       15		      sl	4
+     28  08d6		       b0		      outs	0
+     29  08d7		       13		      sl	1
+     30  08d8		       b0		      outs	0
+     31  08d9
+      0  08d9					      plotwait
+      1  08d9		       76		      lis	6
+      2  08da				   .Delayplotwait
+      3  08da		       24 ff		      ai	$ff
+      4  08dc		       94 fd		      bnz	.Delayplotwait
+     27  08de		       42		      lr	a,2
+     28  08df		       1f		      inc
+     29  08e0		       52		      lr	2,a
+     30  08e1		       25 68		      ci	104
+     31  08e3		       94 dc		      bnz	save_clear_screen_loop
+     32  08e5		       20 7a		      li	$7a
+     33  08e7		       52		      lr	2,a
+      0  08e8					      plot_fast_save	1,2,3,PORT_5_COPY
+      1  08e8
+      2  08e8		       41		      lr	A, 1
+      3  08e9		       b1		      outs	1
+      4  08ea
+      5  08ea
+      6  08ea		       74		      lis	4
+      7  08eb		       c2		      as	2
+      8  08ec		       18		      com
+      9  08ed		       b4		      outs	4
+     10  08ee
+     11  08ee		       1a		      di
+     12  08ef		       48		      lr	a,PORT_5_COPY
+     13  08f0		       21 c0		      ni	$c0
+     14  08f2		       58		      lr	PORT_5_COPY,a
+     15  08f3
+     16  08f3		       74		      lis	4
+     17  08f4		       c3		      as	3
+     18  08f5		       18		      com
+     19  08f6		       21 3f		      ni	$3f
+     20  08f8		       e8		      xs	PORT_5_COPY
+     21  08f9		       58		      lr	PORT_5_COPY,a
+     22  08fa		       b5		      outs	5
+     23  08fb		       1b		      ei
+     24  08fc
+     25  08fc
+     26  08fc		       76		      lis	6
+     27  08fd		       15		      sl	4
+     28  08fe		       b0		      outs	0
+     29  08ff		       13		      sl	1
+     30  0900		       b0		      outs	0
+     31  0901
+      0  0901					      plotwait
+      1  0901		       76		      lis	6
+      2  0902				   .Delayplotwait
+      3  0902		       24 ff		      ai	$ff
+      4  0904		       94 fd		      bnz	.Delayplotwait
+     36  0906		       32		      ds	2
+     37  0907		       41		      lr	a,1
+     38  0908		       13		      sl	1
+     39  0909		       54		      lr	4,a
+      0  090a					      plot_fast_save	4,2,3,PORT_5_COPY
+      1  090a
+      2  090a		       44		      lr	A, 4
+      3  090b		       b1		      outs	1
+      4  090c
+      5  090c
+      6  090c		       74		      lis	4
+      7  090d		       c2		      as	2
+      8  090e		       18		      com
+      9  090f		       b4		      outs	4
+     10  0910
+     11  0910		       1a		      di
+     12  0911		       48		      lr	a,PORT_5_COPY
+     13  0912		       21 c0		      ni	$c0
+     14  0914		       58		      lr	PORT_5_COPY,a
+     15  0915
+     16  0915		       74		      lis	4
+     17  0916		       c3		      as	3
+     18  0917		       18		      com
+     19  0918		       21 3f		      ni	$3f
+     20  091a		       e8		      xs	PORT_5_COPY
+     21  091b		       58		      lr	PORT_5_COPY,a
+     22  091c		       b5		      outs	5
+     23  091d		       1b		      ei
+     24  091e
+     25  091e
+     26  091e		       76		      lis	6
+     27  091f		       15		      sl	4
+     28  0920		       b0		      outs	0
+     29  0921		       13		      sl	1
+     30  0922		       b0		      outs	0
+     31  0923
+      0  0923					      plotwait
+      1  0923		       76		      lis	6
+      2  0924				   .Delayplotwait
+      3  0924		       24 ff		      ai	$ff
+      4  0926		       94 fd		      bnz	.Delayplotwait
+     42  0928		       43		      lr	a,3
+     43  0929		       1f		      inc
+     44  092a		       53		      lr	3,a
+     45  092b		       25 3a		      ci	58
+     46  092d		       94 90		      bnz	save_clear_screen_line_loop
+      0  092f					      RTS
+      1  092f		       1a		      di
+      2  0930		       4d		      lr	a,i
+      3  0931		       4d		      lr	a,i
+      4  0932		       05		      lr	kl,a
+      5  0933		       4c		      lr	a,s
+      6  0934		       04		      lr	ku,a
+      7  0935		       09		      lr	pc1,k
+      8  0936		       1c		      pop
+     48  0937
+     49  0937
+     50  0937					      MAC	delay
+     51  0937					      li	{1}
+     52  0937					      lr	5,a
+     53  0937				   .delay1
+     54  0937					      LI	$ff	;$008f - parameter in r5, uses r6
+     55  0937					      LR	6,A	;
+     56  0937				   .dlyloop
+     57  0937					      DS	6	;
+     58  0937					      BNZ	.dlyloop	;
+     59  0937					      DS	5	;
+     60  0937					      BNZ	.delay1	;
+     61  0937					      ENDM
+------- FILE sampleplay.asm
+------- FILE plot.inc LEVEL 2 PASS 3
+      0  0937					      include	"plot.inc"
+      1  0937							;---------------;
+      2  0937							; Plot Function ;
+      3  0937							;---------------;
+      4  0937
+      5  0937							; plot out a single point on the screen
+      6  0937							; uses three registers as "arguments"
+      7  0937							; r1 = color
+      8  0937							; r2 = x (to screen) (0-127)
+      9  0937							; r3 = y (to screen) (0-63)
+     10  0937							; Including parts outside the screen
+     11  0937							;------------------------
+     12  0937							; Valid colors
+     13  0937							;------------------------
+     14  0937							; green	= $00 (%00000000)
+     15  0937							; red	= $40 (%01000000)
+     16  0937							; blue	= $80 (%10000000)
+     17  0937							; bkg	= $C0 (%11000000)
+     18  0937							;------------------------
+     19  0937
+     20  0937
+     21  0937					      MAC	plot_fast
+     22  0937							; set the color using r1
+     23  0937					      lr	A, {1}
+     24  0937					      outs	1	; Color is set by bit 6 and 7 only
+     25  0937
+     26  0937							; set the column using r2
+     27  0937					      lis	4
+     28  0937					      as	{2}	; adjust the x coordinate
+     29  0937					      com
+     30  0937					      outs	4	; place inverted coordinate for x on port 4 (bit 7 not used)
+     31  0937
+     32  0937							; set the row using r3
+     33  0937					      lis	4
+     34  0937					      as	{3}	; adjust the y coordinate
+     35  0937					      com
+     36  0937					      outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound)
+     37  0937
+     38  0937							; transfer data to the screen memory by toggling ARM
+     39  0937					      lis	6
+     40  0937					      sl	4
+     41  0937					      outs	0	; %01100000, no controller inputs, set b5 ARM to 1
+     42  0937					      sl	1
+     43  0937					      outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1
+     44  0937
+     45  0937					      ENDM		; {1}=color, {2}=x, {3}=y
+     46  0937
+     47  0937					      MAC	plot_fast_save
+     48  0937							; set the color using r1
+     49  0937					      lr	A, {1}
+     50  0937					      outs	1	; Color is set by bit 6 and 7 only
+     51  0937
+     52  0937							; set the column using r2
+     53  0937					      lis	4
+     54  0937					      as	{2}	; adjust the x coordinate
+     55  0937					      com
+     56  0937					      outs	4	; place inverted coordinate for x on port 4 (bit 7 not used)
+     57  0937
+     58  0937					      di
+     59  0937					      lr	a,{4}
+     60  0937					      ni	$c0
+     61  0937					      lr	{4},a
+     62  0937							; set the row using r3
+     63  0937					      lis	4
+     64  0937					      as	{3}	; adjust the y coordinate
+     65  0937					      com
+     66  0937					      ni	$3f	; remove sound higher-bits
+     67  0937					      xs	{4}	; put into shadow register
+     68  0937					      lr	{4},a
+     69  0937					      outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound)
+     70  0937					      ei
+     71  0937
+     72  0937							; transfer data to the screen memory by toggling ARM
+     73  0937					      lis	6
+     74  0937					      sl	4
+     75  0937					      outs	0	; %01100000, no controller inputs, set b5 ARM to 1
+     76  0937					      sl	1
+     77  0937					      outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1
+     78  0937
+     79  0937					      ENDM		; {1}=color, {2}=x, {3}=y {4}=shadow holds Soundbits
+     80  0937
+     81  0937					      MAC	plotwait
+     82  0937					      lis	6	; Small delay
+     83  0937				   .Delayplotwait
+     84  0937					      ai	$ff
+     85  0937					      bnz	.Delayplotwait	; loop if not 0 (small delay)
+     86  0937					      ENDM
+     87  0937
+     88  0937					      MAC	set_color
+     89  0937							; (R1,R3)
+     90  0937							; Awaits inverted palette in R1.
+     91  0937							; $c0 = B/W
+     92  0937							; $40 = Gray
+     93  0937							; $80 = Light Blue
+     94  0937							; $00 = Light green
+     95  0937
+     96  0937							; and Row in R3
+     97  0937
+     98  0937					      li	$7a	; Load 122 as X Position in R2
+     99  0937					      lr	2,A
+    100  0937					      plot_fast_save	1,2,3,PORT_5_COPY
+    101  0937							;plot_fast 1,2,3
+    102  0937					      DELAY	2
+    103  0937					      ds	2	; dec r2 (X)
+    104  0937					      lr	a,1	; Load color from R1 to A
+    105  0937					      sl	1	; Shift left 1 bits
+    106  0937					      lr	1,a
+    107  0937					      plot_fast_save	1,2,3,PORT_5_COPY
+    108  0937							;plot_fast 1,2,3
+    109  0937					      DELAY	2
+    110  0937					      ENDM
+    111  0937
+    112  0937
+    113  0937							; Awaits pointer to inverted palette in DC0
+    114  0937				   set_palette
+    115  0937
+      0  0937					      SUBFUNC
+      0  0937					      SUBFUNC_NO_EI
+      1  0937		       08		      lr	k,pc1
+      2  0938		       00		      lr	a,ku
+      3  0939		       5e		      lr	d,a
+      4  093a		       01		      lr	a,kl
+      5  093b		       5e		      lr	d,a
+      2  093c		       1b		      ei
+    117  093d
+    118  093d		       20 00		      li	0	; start at row 0
+    119  093f		       53		      lr	3,A
+    120  0940		       20 01		      li	1	; for incrementing
+    121  0942		       50		      lr	0,a
+    122  0943
+    123  0943				   .next_pal_row
+    124  0943							; set the color using r1
+    125  0943		       16		      lm
+    126  0944		       51		      lr	1,a	; store it in r1
+      0  0945					      set_color
+      1  0945
+      2  0945
+      3  0945
+      4  0945
+      5  0945
+      6  0945
+      7  0945
+      8  0945
+      9  0945
+     10  0945		       20 7a		      li	$7a
+     11  0947		       52		      lr	2,A
+      0  0948					      plot_fast_save	1,2,3,PORT_5_COPY
+      1  0948
+      2  0948		       41		      lr	A, 1
+      3  0949		       b1		      outs	1
+      4  094a
+      5  094a
+      6  094a		       74		      lis	4
+      7  094b		       c2		      as	2
+      8  094c		       18		      com
+      9  094d		       b4		      outs	4
+     10  094e
+     11  094e		       1a		      di
+     12  094f		       48		      lr	a,PORT_5_COPY
+     13  0950		       21 c0		      ni	$c0
+     14  0952		       58		      lr	PORT_5_COPY,a
+     15  0953
+     16  0953		       74		      lis	4
+     17  0954		       c3		      as	3
+     18  0955		       18		      com
+     19  0956		       21 3f		      ni	$3f
+     20  0958		       e8		      xs	PORT_5_COPY
+     21  0959		       58		      lr	PORT_5_COPY,a
+     22  095a		       b5		      outs	5
+     23  095b		       1b		      ei
+     24  095c
+     25  095c
+     26  095c		       76		      lis	6
+     27  095d		       15		      sl	4
+     28  095e		       b0		      outs	0
+     29  095f		       13		      sl	1
+     30  0960		       b0		      outs	0
+     31  0961
+     13  0961
+      0  0961					      DELAY	2
+      1  0961		       20 02		      li	2
+      2  0963		       55		      lr	5,a
+      3  0964				   .delay1
+      4  0964		       20 ff		      LI	$ff
+      5  0966		       56		      LR	6,A
+      6  0967				   .dlyloop
+      7  0967		       36		      DS	6
+      8  0968		       94 fe		      BNZ	.dlyloop
+      9  096a		       35		      DS	5
+     10  096b		       94 f8		      BNZ	.delay1
+     15  096d		       32		      ds	2
+     16  096e		       41		      lr	a,1
+     17  096f		       13		      sl	1
+     18  0970		       51		      lr	1,a
+      0  0971					      plot_fast_save	1,2,3,PORT_5_COPY
+      1  0971
+      2  0971		       41		      lr	A, 1
+      3  0972		       b1		      outs	1
+      4  0973
+      5  0973
+      6  0973		       74		      lis	4
+      7  0974		       c2		      as	2
+      8  0975		       18		      com
+      9  0976		       b4		      outs	4
+     10  0977
+     11  0977		       1a		      di
+     12  0978		       48		      lr	a,PORT_5_COPY
+     13  0979		       21 c0		      ni	$c0
+     14  097b		       58		      lr	PORT_5_COPY,a
+     15  097c
+     16  097c		       74		      lis	4
+     17  097d		       c3		      as	3
+     18  097e		       18		      com
+     19  097f		       21 3f		      ni	$3f
+     20  0981		       e8		      xs	PORT_5_COPY
+     21  0982		       58		      lr	PORT_5_COPY,a
+     22  0983		       b5		      outs	5
+     23  0984		       1b		      ei
+     24  0985
+     25  0985
+     26  0985		       76		      lis	6
+     27  0986		       15		      sl	4
+     28  0987		       b0		      outs	0
+     29  0988		       13		      sl	1
+     30  0989		       b0		      outs	0
+     31  098a
+     20  098a
+      0  098a					      DELAY	2
+      1  098a		       20 02		      li	2
+      2  098c		       55		      lr	5,a
+      3  098d				   .delay1
+      4  098d		       20 ff		      LI	$ff
+      5  098f		       56		      LR	6,A
+      6  0990				   .dlyloop
+      7  0990		       36		      DS	6
+      8  0991		       94 fe		      BNZ	.dlyloop
+      9  0993		       35		      DS	5
+     10  0994		       94 f8		      BNZ	.delay1
+    128  0996							; add 1 to row
+    129  0996		       43		      lr	a,3
+    130  0997		       c0		      as	0
+    131  0998		       53		      lr	3,a
+    132  0999		       25 3a		      ci	58
+    133  099b		       94 a7		      bnz	.next_pal_row
+    134  099d
+      0  099d					      RTS
+      1  099d		       1a		      di
+      2  099e		       4d		      lr	a,i
+      3  099f		       4d		      lr	a,i
+      4  09a0		       05		      lr	kl,a
+      5  09a1		       4c		      lr	a,s
+      6  09a2		       04		      lr	ku,a
+      7  09a3		       09		      lr	pc1,k
+      8  09a4		       1c		      pop
+------- FILE sampleplay.asm
+     50  09a5					      ENDIF
+     51  09a5
+     52  09a5
+     53  09a5
+     54  09a5
+     55  09a5
+     56  09a5
+     57  09a5
+     58  09a5							;---------------------------------------------------------------------------
+     59  09a5							; Main Program
+     60  09a5							;---------------------------------------------------------------------------
+     61  09a5							;org $3000
+     62  09a5				   sampleplay_in
+     63  09a5		       2a 28 06 	      dci	repeat	; clear repeat
+     64  09a8		       20 00		      li	0
+     65  09aa		       17		      st
+     66  09ab
+     67  09ab							; clear to B&W
+     68  09ab					      IFCONST	STANDALONE
+      0  09ab					      INIT_ISAR		; Setup Stackpointer
+      0  09ab					      SETISAR	$3f
+      1  09ab		       67		      lisu	[[$3f] >> 3]
+      2  09ac		       6f		      lisl	[[$3f] & %111]
+      2  09ad		       20 3a		      li	$3a
+      3  09af		       58		      lr	PORT_5_COPY,a
+     70  09b0
+      0  09b0					      JSR	save_clear_screen	; we do full screen bitmap copy
+      1  09b0		       1a		      di
+      2  09b1		       28 08 b6 	      pi	save_clear_screen
+      3  09b4		       1b		      ei
+     72  09b5
+     73  09b5					      ENDIF
+     74  09b5
+     75  09b5				   replay
+     76  09b5		       2a 09 d1 	      dci	sample_data
+     77  09b8		       20 0a		      li	10
+     78  09ba		       52		      lr	2,a
+     79  09bb				   next_note
+     80  09bb		       16		      lm
+     81  09bc		       50		      lr	0,A
+     82  09bd
+     83  09bd		       20 80		      li	$80
+     84  09bf		       b5		      outs	5
+     85  09c0				   tone_out
+     86  09c0		       30		      ds	0
+     87  09c1		       94 fe		      bnz	tone_out
+     88  09c3
+     89  09c3		       16		      lm
+     90  09c4		       51		      lr	1,a
+     91  09c5
+     92  09c5		       20 00		      li	$00
+     93  09c7		       b5		      outs	5
+     94  09c8
+     95  09c8				   silence_out
+     96  09c8		       31		      ds	1
+     97  09c9		       94 fe		      bnz	silence_out
+     98  09cb
+     99  09cb		       32		      ds	2
+    100  09cc		       94 ee		      bnz	next_note
+    101  09ce		       29 09 b5 	      jmp	replay
+    102  09d1
+------- FILE tsampledata.asm LEVEL 2 PASS 3
+      0  09d1					      include	"tsampledata.asm"
+      1  09d1
+      2  09d1				   sample_data
+      3  09d1		       03 04		      .byte.b	03,04
+      4  09d3		       02 05		      .byte.b	02,05
+      5  09d5		       02 05		      .byte.b	02,05
+      6  09d7		       01 06		      .byte.b	01,06
+      7  09d9		       01 06		      .byte.b	01,06
+      8  09db		       01 06		      .byte.b	01,06
+      9  09dd		       01 06		      .byte.b	01,06
+     10  09df		       02 05		      .byte.b	02,05
+     11  09e1		       02 05		      .byte.b	02,05
+     12  09e3		       03 04		      .byte.b	03,04
+------- FILE sampleplay.asm
+    104  09e5
+    105  09e5					      IFCONST	STANDALONE
+    106  09e5
+    107  09e5							;===========================================================================
+    108  09e5							; Signature
+    109  09e5							;===========================================================================
+    110  09e5
+    111  09e5
+    112  09e5				   signature
+    113  09e5							;1234567890ABCDEF0
+    114  09e5		       20 20 20 54*	      .byte.b	"   TRSI in 2025  "	; 16-byte signature
+    115  09f6
+    116  09f6					      ENDIF

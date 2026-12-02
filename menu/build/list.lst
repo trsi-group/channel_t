@@ -1,0 +1,2746 @@
+------- FILE a_menu.asm LEVEL 1 PASS 3
+      1  1dd6 ????						; TRSIs Channel F Cartridge Demo
+      2  1dd6 ????						; Displays a logo with a walking bar
+      3  1dd6 ????
+      4  1dd6 ????				      processor	f8
+      5  1dd6 ????
+      6  1dd6 ????						;===========================================================================
+      7  1dd6 ????						; Configuration
+      8  1dd6 ????						;===========================================================================
+      9  1dd6 ????
+     10  1dd6 ????	       00 01	   DEBUG      =	1	; set this, to have text from memory, if you want to run in emu
+     11  1dd6 ????
+     12  1dd6 ????	       00 40	   game_size  =	64	; game size in kilobytes
+     13  1dd6 ????
+     14  1dd6 ????	       00 96	   menu_delay =	150	; how much should we wait for first picture ?
+     15  1dd6 ????	       00 fa	   menu_delay2 =	250
+     16  1dd6 ????	       00 0a	   joystick_delay =	10	; how much should we wait for next joy action ?
+     17  1dd6 ????
+     18  1dd6 ????	       00 25	   menu_area1_x =	37
+     19  1dd6 ????	       00 00	   menu_area1_y =	0
+     20  1dd6 ????	       00 41	   menu_area1_x2 =	102-menu_area1_x	; delta to X1
+     21  1dd6 ????	       00 10	   menu_area1_y2 =	16
+     22  1dd6 ????	       00 c0	   menu_area1_color =	$c0
+     23  1dd6 ????
+     24  1dd6 ????	       00 28	   menu_area1a_x =	40
+     25  1dd6 ????	       00 11	   menu_area1a_y =	17
+     26  1dd6 ????	       00 3e	   menu_area1a_x2 =	102-menu_area1a_x	; delta to X1a
+     27  1dd6 ????	       00 1b	   menu_area1a_y2 =	27
+     28  1dd6 ????	       00 c0	   menu_area1a_color =	$c0
+     29  1dd6 ????
+     30  1dd6 ????	       00 3f	   menu_area2_x =	63
+     31  1dd6 ????	       00 14	   menu_area2_y =	20
+     32  1dd6 ????	       00 27	   menu_area2_x2 =	102-menu_area2_x	; delta to X1
+     33  1dd6 ????	       00 14	   menu_area2_y2 =	40-menu_area2_y	; delta to y1
+     34  1dd6 ????	       00 c0	   menu_area2_color =	$C0
+     35  1dd6 ????
+     36  1dd6 ????	       00 3c	   menu_area3_x =	60
+     37  1dd6 ????	       00 29	   menu_area3_y =	41
+     38  1dd6 ????	       00 2a	   menu_area3_x2 =	102-menu_area3_x	; delta to X1
+     39  1dd6 ????	       00 0f	   menu_area3_y2 =	56-menu_area3_y	; delta to y1
+     40  1dd6 ????	       00 20	   menu_area3_color =	$20
+     41  1dd6 ????
+     42  1dd6 ????	       00 08	   menu_text1_start_x =	8
+     43  1dd6 ????	       00 08	   menu_text1_start_y =	8
+     44  1dd6 ????
+     45  1dd6 ????	       00 00	   menu_pointer_start_x =	0
+     46  1dd6 ????
+     47  1dd6 ????	       00 60	   max_x_text_pos =	96	; maxmimum position to write
+     48  1dd6 ????	       00 06	   menu_row_height =	6
+     49  1dd6 ????
+     50  1dd6 ????	       00 28	   arrow_left =	"("
+     51  1dd6 ????	       00 29	   arrow_right =	")"
+     52  1dd6 ????	       00 25	   arrow_up   =	"%"
+     53  1dd6 ????	       00 26	   arrow_down =	"&"
+     54  1dd6 ????	       00 23	   arrow_menu =	"#"
+     55  1dd6 ????
+     56  1dd6 ????
+     57  1dd6 ????	       00 01	   joy_right  =	%00000001
+     58  1dd6 ????	       00 02	   joy_left   =	%00000010
+     59  1dd6 ????	       00 04	   joy_backward =	%00000100
+     60  1dd6 ????	       00 08	   joy_forward =	%00001000
+     61  1dd6 ????	       00 10	   joy_rot_right =	%00010000
+     62  1dd6 ????	       00 20	   joy_rot_left =	%00100000
+     63  1dd6 ????	       00 40	   joy_pull   =	%01000000
+     64  1dd6 ????	       00 80	   joy_push   =	%10000000
+     65  1dd6 ????
+     66  1dd6 ????	       28 07	   cart_text_no =	$2807
+     67  1dd6 ????	       28 08	   cart_page_no =	$2808
+     68  1dd6 ????	       28 09	   pointer_pos =	$2809
+     69  1dd6 ????
+     70  1dd6 ????						;===========================================================================
+     71  1dd6 ????						; VES Header
+     72  1dd6 ????						;===========================================================================
+     73  1dd6 ????						;===========================================================================
+     74  1dd6 ????						; Program Entry
+     75  1dd6 ????						;===========================================================================
+     76  1dd6 ????
+     77  1dd6 ????						;---------------------------------------------------------------------------
+     78  1dd6 ????						; Cartridge Initalization unsing macros from ves.h
+     79  1dd6 ????						;---------------------------------------------------------------------------
+     80  1dd6 ????
+     81  0800					      org	$800
+     82  0800
+     83  0800				   cartridge.init
+     84  0800							; initalize the system
+      0  0800					      CARTRIDGE_START
+      1  0800		       55 00		      .byte.b	$55, $00
+      0  0802					      CARTRIDGE_INIT
+      1  0802
+      2  0802		       70		      lis	0
+      3  0803		       b1		      outs	1
+      4  0804		       b4		      outs	4
+      5  0805		       b5		      outs	5
+      6  0806		       b0		      outs	0
+      7  0807
+      8  0807
+      9  0807		       64		      lisu	4
+     10  0808		       68		      lisl	0
+     11  0809		       5c		      lr	S, A
+     87  080a		       29 08 0d 	      jmp	menu_main
+     88  080d
+     89  080d							;include "irq.inc"
+------- FILE register.inc LEVEL 2 PASS 3
+      0  080d					      include	"register.inc"
+      1  080d
+      2  080d		       00 00	   R0	      =	0
+      3  080d		       00 01	   R1	      =	1
+      4  080d		       00 02	   R2	      =	2
+      5  080d		       00 03	   R3	      =	3
+      6  080d		       00 04	   R4	      =	4
+      7  080d		       00 05	   R5	      =	5
+      8  080d		       00 06	   R6	      =	6
+      9  080d		       00 07	   R7	      =	7
+     10  080d		       00 00	   R8	      =	NoNo_PortSave
+     11  080d		       00 0a	   R10	      =	10
+     12  080d		       00 0b	   R11	      =	11
+     13  080d
+------- FILE a_menu.asm
+     91  080d
+     92  080d
+     93  080d				   menu_main
+      0  080d					      INIT_ISAR		; Setup Stackpointer
+      0  080d					      SETISAR	$3f
+      1  080d		       67		      lisu	[[$3f] >> 3]
+      2  080e		       6f		      lisl	[[$3f] & %111]
+      2  080f		       20 3a		      li	$3a
+      3  0811		       58		      lr	PORT_5_COPY,a
+     95  0812							;INIT_MUSIC_POINTER
+     96  0812							;JSR enable_timer
+     97  0812				   menu_endless
+     98  0812		       29 09 de 	      jmp	menu_picture
+     99  0815
+    100  0815
+    101  0815				   fill_area
+      0  0815					      SUBFUNC
+      0  0815					      SUBFUNC_NO_EI
+      1  0815		       08		      lr	k,pc1
+      2  0816		       00		      lr	a,ku
+      3  0817		       5e		      lr	d,a
+      4  0818		       01		      lr	a,kl
+      5  0819		       5e		      lr	d,a
+      2  081a		       1b		      ei
+    103  081b		       16		      lm
+    104  081c		       57		      lr	R7,a
+    105  081d		       16		      lm
+    106  081e		       52		      lr	R2,a
+    107  081f		       16		      lm
+    108  0820		       56		      lr	R6,a
+    109  0821		       16		      lm
+    110  0822		       55		      lr	R5,a
+    111  0823		       16		      lm
+    112  0824		       53		      lr	R3,a
+    113  0825
+    114  0825				   fill_row
+    115  0825		       46		      lr	a,R6
+    116  0826		       54		      lr	R4,a
+    117  0827		       47		      lr	a,R7
+    118  0828		       51		      lr	R1,a
+    119  0829
+    120  0829				   fill_line
+      0  0829					      plot_fast	R3,R1,R2
+      1  0829
+      2  0829		       43		      lr	A, R3
+      3  082a		       b1		      outs	1
+      4  082b
+      5  082b
+      6  082b		       74		      lis	4
+      7  082c		       c1		      as	R1
+      8  082d		       18		      com
+      9  082e		       b4		      outs	4
+     10  082f
+     11  082f
+     12  082f		       74		      lis	4
+     13  0830		       c2		      as	R2
+     14  0831		       18		      com
+     15  0832		       b5		      outs	5
+     16  0833
+     17  0833
+     18  0833		       76		      lis	6
+     19  0834		       15		      sl	4
+     20  0835		       b0		      outs	0
+     21  0836		       13		      sl	1
+     22  0837		       b0		      outs	0
+     23  0838
+      0  0838					      plotwait
+      1  0838		       76		      lis	6
+      2  0839				   .Delayplotwait
+      3  0839		       24 ff		      ai	$ff
+      4  083b		       94 fd		      bnz	.Delayplotwait
+    123  083d		       41		      lr	a,R1
+    124  083e		       1f		      inc
+    125  083f		       51		      lr	R1,a
+    126  0840		       34		      ds	R4
+    127  0841		       94 e7		      bnz	fill_line
+    128  0843		       42		      lr	a,R2
+    129  0844		       1f		      inc
+    130  0845		       52		      lr	R2,a
+    131  0846		       35		      ds	R5
+    132  0847		       94 dd		      bnz	fill_row
+    133  0849
+      0  0849					      RTS
+      1  0849		       1a		      di
+      2  084a		       4d		      lr	a,i
+      3  084b		       4d		      lr	a,i
+      4  084c		       05		      lr	kl,a
+      5  084d		       4c		      lr	a,s
+      6  084e		       04		      lr	ku,a
+      7  084f		       09		      lr	pc1,k
+      8  0850		       1c		      pop
+    135  0851
+    136  0851					      MAC	inc_row
+    137  0851					      li	27	; converter spits out 26 bytes + 1 byte palette per row
+    138  0851					      adc
+    139  0851					      ENDM		; adds 27 to DC0 to go to the next row
+    140  0851
+    141  0851					      MAC	inc_reg
+    142  0851					      lr	a,{1}
+    143  0851					      inc
+    144  0851					      lr	{1},a
+    145  0851
+    146  0851					      ENDM
+    147  0851
+    148  0851				   next_pixel
+      0  0851					      SUBFUNC
+      0  0851					      SUBFUNC_NO_EI
+      1  0851		       08		      lr	k,pc1
+      2  0852		       00		      lr	a,ku
+      3  0853		       5e		      lr	d,a
+      4  0854		       01		      lr	a,kl
+      5  0855		       5e		      lr	d,a
+      2  0856		       1b		      ei
+    150  0857		       16		      lm
+    151  0858		       54		      lr	R4,a	; Store pixels in R4
+      0  0859					      plot_fast	R4,R1,R2
+      1  0859
+      2  0859		       44		      lr	A, R4
+      3  085a		       b1		      outs	1
+      4  085b
+      5  085b
+      6  085b		       74		      lis	4
+      7  085c		       c1		      as	R1
+      8  085d		       18		      com
+      9  085e		       b4		      outs	4
+     10  085f
+     11  085f
+     12  085f		       74		      lis	4
+     13  0860		       c2		      as	R2
+     14  0861		       18		      com
+     15  0862		       b5		      outs	5
+     16  0863
+     17  0863
+     18  0863		       76		      lis	6
+     19  0864		       15		      sl	4
+     20  0865		       b0		      outs	0
+     21  0866		       13		      sl	1
+     22  0867		       b0		      outs	0
+     23  0868
+      0  0868					      plotwait
+      1  0868		       76		      lis	6
+      2  0869				   .Delayplotwait
+      3  0869		       24 ff		      ai	$ff
+      4  086b		       94 fd		      bnz	.Delayplotwait
+      0  086d					      INC_REG	R1
+      1  086d		       41		      lr	a,R1
+      2  086e		       1f		      inc
+      3  086f		       51		      lr	R1,a
+      4  0870
+    155  0870		       44		      lr	a,R4
+    156  0871		       13		      sl	1
+    157  0872		       13		      sl	1
+    158  0873		       54		      lr	R4,a
+      0  0874					      plot_fast	R4,R1,R2
+      1  0874
+      2  0874		       44		      lr	A, R4
+      3  0875		       b1		      outs	1
+      4  0876
+      5  0876
+      6  0876		       74		      lis	4
+      7  0877		       c1		      as	R1
+      8  0878		       18		      com
+      9  0879		       b4		      outs	4
+     10  087a
+     11  087a
+     12  087a		       74		      lis	4
+     13  087b		       c2		      as	R2
+     14  087c		       18		      com
+     15  087d		       b5		      outs	5
+     16  087e
+     17  087e
+     18  087e		       76		      lis	6
+     19  087f		       15		      sl	4
+     20  0880		       b0		      outs	0
+     21  0881		       13		      sl	1
+     22  0882		       b0		      outs	0
+     23  0883
+      0  0883					      plotwait
+      1  0883		       76		      lis	6
+      2  0884				   .Delayplotwait
+      3  0884		       24 ff		      ai	$ff
+      4  0886		       94 fd		      bnz	.Delayplotwait
+      0  0888					      INC_REG	R1
+      1  0888		       41		      lr	a,R1
+      2  0889		       1f		      inc
+      3  088a		       51		      lr	R1,a
+      4  088b
+    162  088b		       44		      lr	a,R4
+    163  088c		       13		      sl	1
+    164  088d		       13		      sl	1
+    165  088e		       54		      lr	R4,a
+      0  088f					      plot_fast	R4,R1,R2
+      1  088f
+      2  088f		       44		      lr	A, R4
+      3  0890		       b1		      outs	1
+      4  0891
+      5  0891
+      6  0891		       74		      lis	4
+      7  0892		       c1		      as	R1
+      8  0893		       18		      com
+      9  0894		       b4		      outs	4
+     10  0895
+     11  0895
+     12  0895		       74		      lis	4
+     13  0896		       c2		      as	R2
+     14  0897		       18		      com
+     15  0898		       b5		      outs	5
+     16  0899
+     17  0899
+     18  0899		       76		      lis	6
+     19  089a		       15		      sl	4
+     20  089b		       b0		      outs	0
+     21  089c		       13		      sl	1
+     22  089d		       b0		      outs	0
+     23  089e
+      0  089e					      plotwait
+      1  089e		       76		      lis	6
+      2  089f				   .Delayplotwait
+      3  089f		       24 ff		      ai	$ff
+      4  08a1		       94 fd		      bnz	.Delayplotwait
+      0  08a3					      INC_REG	R1
+      1  08a3		       41		      lr	a,R1
+      2  08a4		       1f		      inc
+      3  08a5		       51		      lr	R1,a
+      4  08a6
+    169  08a6		       44		      lr	a,R4
+    170  08a7		       13		      sl	1
+    171  08a8		       13		      sl	1
+    172  08a9		       54		      lr	R4,a
+      0  08aa					      plot_fast	R4,R1,R2
+      1  08aa
+      2  08aa		       44		      lr	A, R4
+      3  08ab		       b1		      outs	1
+      4  08ac
+      5  08ac
+      6  08ac		       74		      lis	4
+      7  08ad		       c1		      as	R1
+      8  08ae		       18		      com
+      9  08af		       b4		      outs	4
+     10  08b0
+     11  08b0
+     12  08b0		       74		      lis	4
+     13  08b1		       c2		      as	R2
+     14  08b2		       18		      com
+     15  08b3		       b5		      outs	5
+     16  08b4
+     17  08b4
+     18  08b4		       76		      lis	6
+     19  08b5		       15		      sl	4
+     20  08b6		       b0		      outs	0
+     21  08b7		       13		      sl	1
+     22  08b8		       b0		      outs	0
+     23  08b9
+      0  08b9					      plotwait
+      1  08b9		       76		      lis	6
+      2  08ba				   .Delayplotwait
+      3  08ba		       24 ff		      ai	$ff
+      4  08bc		       94 fd		      bnz	.Delayplotwait
+      0  08be					      RTS
+      1  08be		       1a		      di
+      2  08bf		       4d		      lr	a,i
+      3  08c0		       4d		      lr	a,i
+      4  08c1		       05		      lr	kl,a
+      5  08c2		       4c		      lr	a,s
+      6  08c3		       04		      lr	ku,a
+      7  08c4		       09		      lr	pc1,k
+      8  08c5		       1c		      pop
+    176  08c6
+    177  08c6							; takes DC0 = pointer to char bitmap , R4 = xoff in source, R5 = yoff in source , R1 = xoff in dest , R2 = yoff in dest, R3=color
+    178  08c6				   blit_char
+      0  08c6					      SUBFUNC
+      0  08c6					      SUBFUNC_NO_EI
+      1  08c6		       08		      lr	k,pc1
+      2  08c7		       00		      lr	a,ku
+      3  08c8		       5e		      lr	d,a
+      4  08c9		       01		      lr	a,kl
+      5  08ca		       5e		      lr	d,a
+      2  08cb		       1b		      ei
+    180  08cc		       41		      lr	a,R1	; save x-off
+    181  08cd		       56		      lr	R6,a
+    182  08ce		       2a 12 2f 	      dci	charset
+    183  08d1		       45		      lr	a,R5
+    184  08d2		       25 00		      ci	0
+    185  08d4		       84 07		      bz	no_row_inc
+    186  08d6				   inc_one_row
+      0  08d6					      INC_ROW
+      1  08d6		       20 1b		      li	27
+      2  08d8		       8e		      adc
+    188  08d9		       35		      ds	R5
+    189  08da		       94 fb		      bnz	inc_one_row
+    190  08dc				   no_row_inc
+    191  08dc		       20 06		      li	6	; char height in R5 ( y-off not needed anymore)
+    192  08de		       55		      lr	R5,a
+    193  08df		       44		      lr	a,R4	; add x-offset to dc0
+    194  08e0		       8e		      adc
+    195  08e1				   next_col
+    196  08e1		       11		      lr	h,dc	; save dc0
+      0  08e2					      JSR	next_pixel
+      1  08e2		       1a		      di
+      2  08e3		       28 08 51 	      pi	next_pixel
+      3  08e6		       1b		      ei
+      0  08e7					      INC_REG	R1
+      1  08e7		       41		      lr	a,R1
+      2  08e8		       1f		      inc
+      3  08e9		       51		      lr	R1,a
+      4  08ea
+      0  08ea					      JSR	next_pixel
+      1  08ea		       1a		      di
+      2  08eb		       28 08 51 	      pi	next_pixel
+      3  08ee		       1b		      ei
+    200  08ef		       10		      lr	dc,h	; get orignal dc
+      0  08f0					      INC_ROW
+      1  08f0		       20 1b		      li	27
+      2  08f2		       8e		      adc
+    202  08f3		       46		      lr	a,R6
+    203  08f4		       51		      lr	R1,a	; Restore x-off
+      0  08f5					      INC_REG	R2	; inc y_off
+      1  08f5		       42		      lr	a,R2
+      2  08f6		       1f		      inc
+      3  08f7		       52		      lr	R2,a
+      4  08f8
+    205  08f8		       35		      ds	R5
+    206  08f9		       94 e7		      bnz	next_col
+    207  08fb
+      0  08fb					      RTS
+      1  08fb		       1a		      di
+      2  08fc		       4d		      lr	a,i
+      3  08fd		       4d		      lr	a,i
+      4  08fe		       05		      lr	kl,a
+      5  08ff		       4c		      lr	a,s
+      6  0900		       04		      lr	ku,a
+      7  0901		       09		      lr	pc1,k
+      8  0902		       1c		      pop
+    209  0903
+    210  0903
+    211  0903				   text_out_upper		; Awaits x-pos in R1 , y-pos in R2
+      0  0903					      SUBFUNC
+      0  0903					      SUBFUNC_NO_EI
+      1  0903		       08		      lr	k,pc1
+      2  0904		       00		      lr	a,ku
+      3  0905		       5e		      lr	d,a
+      4  0906		       01		      lr	a,kl
+      5  0907		       5e		      lr	d,a
+      2  0908		       1b		      ei
+    213  0909		       42		      lr	a,R2
+    214  090a		       57		      lr	R7,a	; save y_pos
+    215  090b				   textloop
+    216  090b		       16		      lm		; get next char  TODO: store DC0
+    217  090c		       25 00		      ci	0
+    218  090e		       84 21		      bz	text_end	; is string end ?
+    219  0910
+    220  0910		       2c		      xdc
+    221  0911		       24 e0		      ai	$e0	; sub $20
+    222  0913		       13		      sl	1	; offset is stored in 4 bytes
+    223  0914		       13		      sl	1
+    224  0915		       2a 17 00 	      dci	char_offset
+    225  0918		       11		      lr	h,dc
+    226  0919		       5b		      lr	HL,a	; offset is 256-byte aligned
+    227  091a		       10		      lr	dc,h
+    228  091b
+    229  091b		       41		      lr	a,R1
+    230  091c		       53		      lr	R3,a	; store current x-position
+    231  091d
+    232  091d		       16		      lm
+    233  091e		       54		      lr	R4,a
+    234  091f		       16		      lm
+    235  0920		       55		      lr	R5,a
+    236  0921		       16		      lm
+    237  0922		       c3		      as	R3	; add char width to x-pos
+    238  0923		       53		      lr	R3,a
+    239  0924				  -	      IFCONST	TEXTWRAP_ON
+    240  0924				  -	      ci	max_x_text_pos
+    241  0924				  -	      bc	no_text_wrap
+    242  0924				  -	      li	menu_text1_start_x
+    243  0924				  -	      lr	R3,a
+    244  0924				  -	      lr	a,R7
+    245  0924				  -	      ai	menu_row_height	; row height
+    246  0924				  -	      lr	R7,a
+    247  0924				  -
+    248  0924				  -no_text_wrap
+    249  0924					      ENDIF
+      0  0924					      JSR	blit_char
+      1  0924		       1a		      di
+      2  0925		       28 08 c6 	      pi	blit_char
+      3  0928		       1b		      ei
+    251  0929		       43		      lr	a,R3	; move X to old pos + char width
+    252  092a		       51		      lr	R1,a
+    253  092b		       47		      lr	a,R7	; move Y to old pos
+    254  092c		       52		      lr	R2,a
+    255  092d
+    256  092d		       2c		      xdc
+    257  092e		       90 dc		      br	textloop
+    258  0930
+    259  0930				   text_end
+      0  0930					      RTS
+      1  0930		       1a		      di
+      2  0931		       4d		      lr	a,i
+      3  0932		       4d		      lr	a,i
+      4  0933		       05		      lr	kl,a
+      5  0934		       4c		      lr	a,s
+      6  0935		       04		      lr	ku,a
+      7  0936		       09		      lr	pc1,k
+      8  0937		       1c		      pop
+    261  0938
+    262  0938				   menu_clear
+      0  0938					      SUBFUNC
+      0  0938					      SUBFUNC_NO_EI
+      1  0938		       08		      lr	k,pc1
+      2  0939		       00		      lr	a,ku
+      3  093a		       5e		      lr	d,a
+      4  093b		       01		      lr	a,kl
+      5  093c		       5e		      lr	d,a
+      2  093d		       1b		      ei
+    264  093e		       20 ff		      li	$ff	; request cart directory
+    265  0940		       bd		      outs	$d	; Write to Port $0D
+    266  0941		       2a 0b fb 	      dci	fill1
+      0  0944					      JSR	fill_area
+      1  0944		       1a		      di
+      2  0945		       28 08 15 	      pi	fill_area
+      3  0948		       1b		      ei
+    268  0949							;dci fill1a
+    269  0949							;JSR fill_area
+    270  0949		       2a 0c 05 	      dci	fill2
+      0  094c					      JSR	fill_area
+      1  094c		       1a		      di
+      2  094d		       28 08 15 	      pi	fill_area
+      3  0950		       1b		      ei
+    272  0951		       2a 0c 0a 	      dci	fill3
+      0  0954					      JSR	fill_area
+      1  0954		       1a		      di
+      2  0955		       28 08 15 	      pi	fill_area
+      3  0958		       1b		      ei
+      0  0959					      RTS
+      1  0959		       1a		      di
+      2  095a		       4d		      lr	a,i
+      3  095b		       4d		      lr	a,i
+      4  095c		       05		      lr	kl,a
+      5  095d		       4c		      lr	a,s
+      6  095e		       04		      lr	ku,a
+      7  095f		       09		      lr	pc1,k
+      8  0960		       1c		      pop
+    275  0961
+    276  0961				   wait_a_while
+      0  0961					      SUBFUNC
+      0  0961					      SUBFUNC_NO_EI
+      1  0961		       08		      lr	k,pc1
+      2  0962		       00		      lr	a,ku
+      3  0963		       5e		      lr	d,a
+      4  0964		       01		      lr	a,kl
+      5  0965		       5e		      lr	d,a
+      2  0966		       1b		      ei
+    278  0967
+    279  0967		       20 96		      li	menu_delay
+    280  0969		       52		      lr	R2,a
+    281  096a		       20 ff		      li	$ff
+    282  096c		       55		      lr	R5,a
+    283  096d				   menu_loop1
+      0  096d					      DELAY	R5
+      1  096d		       20 05		      li	R5
+      2  096f		       55		      lr	R5,a
+      3  0970				   .delay1
+      4  0970		       20 00		      LI	$00
+      5  0972				   .dlyloop
+      6  0972		       1f		      inc
+      7  0973		       94 fe		      BNZ	.dlyloop
+      8  0975		       35		      DS	R5
+      9  0976		       94 f9		      BNZ	.delay1
+    285  0978		       32		      ds	R2
+    286  0979		       94 f3		      bnz	menu_loop1
+    287  097b
+      0  097b					      RTS
+      1  097b		       1a		      di
+      2  097c		       4d		      lr	a,i
+      3  097d		       4d		      lr	a,i
+      4  097e		       05		      lr	kl,a
+      5  097f		       4c		      lr	a,s
+      6  0980		       04		      lr	ku,a
+      7  0981		       09		      lr	pc1,k
+      8  0982		       1c		      pop
+    289  0983
+    290  0983				   wait_a_while_joy
+      0  0983					      SUBFUNC
+      0  0983					      SUBFUNC_NO_EI
+      1  0983		       08		      lr	k,pc1
+      2  0984		       00		      lr	a,ku
+      3  0985		       5e		      lr	d,a
+      4  0986		       01		      lr	a,kl
+      5  0987		       5e		      lr	d,a
+      2  0988		       1b		      ei
+    292  0989
+    293  0989		       20 fa		      li	menu_delay2
+    294  098b		       52		      lr	R2,a
+    295  098c		       20 ff		      li	$ff
+    296  098e		       55		      lr	R5,a
+    297  098f				   menu_loop1b
+      0  098f					      JSR	get_joystick_no_wait	; check for joystick button
+      1  098f		       1a		      di
+      2  0990		       28 0b e2 	      pi	get_joystick_no_wait
+      3  0993		       1b		      ei
+    299  0994		       40		      lr	a,R0
+    300  0995		       21 80		      ni	joy_push
+    301  0997		       84 04		      bz	menu_loop1bb
+    302  0999		       29 09 aa 	      jmp	exit_menuloop1b
+    303  099c				   menu_loop1bb
+      0  099c					      DELAY	R5
+      1  099c		       20 05		      li	R5
+      2  099e		       55		      lr	R5,a
+      3  099f				   .delay1
+      4  099f		       20 00		      LI	$00
+      5  09a1				   .dlyloop
+      6  09a1		       1f		      inc
+      7  09a2		       94 fe		      BNZ	.dlyloop
+      8  09a4		       35		      DS	R5
+      9  09a5		       94 f9		      BNZ	.delay1
+    305  09a7
+    306  09a7		       32		      ds	R2
+    307  09a8		       94 e6		      bnz	menu_loop1b
+    308  09aa
+    309  09aa				   exit_menuloop1b
+    310  09aa
+      0  09aa					      JSR	get_joystick_no_wait	; check for joystick button still pressed
+      1  09aa		       1a		      di
+      2  09ab		       28 0b e2 	      pi	get_joystick_no_wait
+      3  09ae		       1b		      ei
+    312  09af		       40		      lr	a,R0
+    313  09b0		       21 80		      ni	joy_push
+    314  09b2		       94 f7		      bnz	exit_menuloop1b
+    315  09b4
+      0  09b4					      RTS
+      1  09b4		       1a		      di
+      2  09b5		       4d		      lr	a,i
+      3  09b6		       4d		      lr	a,i
+      4  09b7		       05		      lr	kl,a
+      5  09b8		       4c		      lr	a,s
+      6  09b9		       04		      lr	ku,a
+      7  09ba		       09		      lr	pc1,k
+      8  09bb		       1c		      pop
+    317  09bc
+    318  09bc
+    319  09bc				   wait_short
+      0  09bc					      SUBFUNC
+      0  09bc					      SUBFUNC_NO_EI
+      1  09bc		       08		      lr	k,pc1
+      2  09bd		       00		      lr	a,ku
+      3  09be		       5e		      lr	d,a
+      4  09bf		       01		      lr	a,kl
+      5  09c0		       5e		      lr	d,a
+      2  09c1		       1b		      ei
+    321  09c2
+    322  09c2		       20 0a		      li	joystick_delay
+    323  09c4		       52		      lr	R2,a
+    324  09c5		       20 ff		      li	$ff
+    325  09c7		       55		      lr	R5,a
+    326  09c8				   menu_loop1a
+      0  09c8					      DELAY	R5
+      1  09c8		       20 05		      li	R5
+      2  09ca		       55		      lr	R5,a
+      3  09cb				   .delay1
+      4  09cb		       20 00		      LI	$00
+      5  09cd				   .dlyloop
+      6  09cd		       1f		      inc
+      7  09ce		       94 fe		      BNZ	.dlyloop
+      8  09d0		       35		      DS	R5
+      9  09d1		       94 f9		      BNZ	.delay1
+    328  09d3		       32		      ds	R2
+    329  09d4		       94 f3		      bnz	menu_loop1a
+    330  09d6
+      0  09d6					      RTS
+      1  09d6		       1a		      di
+      2  09d7		       4d		      lr	a,i
+      3  09d8		       4d		      lr	a,i
+      4  09d9		       05		      lr	kl,a
+      5  09da		       4c		      lr	a,s
+      6  09db		       04		      lr	ku,a
+      7  09dc		       09		      lr	pc1,k
+      8  09dd		       1c		      pop
+    332  09de
+    333  09de
+    334  09de
+    335  09de				   menu_picture
+    336  09de
+    337  09de
+    338  09de		       2a 0c 0f 	      dci	menu1
+      0  09e1					      JSR	paint_picture
+      1  09e1		       1a		      di
+      2  09e2		       28 1c 3d 	      pi	paint_picture
+      3  09e5		       1b		      ei
+      0  09e6					      JSR	wait_a_while
+      1  09e6		       1a		      di
+      2  09e7		       28 09 61 	      pi	wait_a_while
+      3  09ea		       1b		      ei
+    341  09eb
+      0  09eb					      JSR	menu_clear
+      1  09eb		       1a		      di
+      2  09ec		       28 09 38 	      pi	menu_clear
+      3  09ef		       1b		      ei
+    343  09f0		       2a 18 00 	      dci	menu_text1
+    344  09f3		       20 2d		      li	menu_area1_x+8
+    345  09f5		       51		      lr	R1,a
+    346  09f6		       20 02		      li	menu_area1_y+2
+    347  09f8		       52		      lr	R2,a
+      0  09f9					      JSR	text_out_upper
+      1  09f9		       1a		      di
+      2  09fa		       28 09 03 	      pi	text_out_upper
+      3  09fd		       1b		      ei
+    349  09fe		       2a 18 09 	      dci	menu_text1a
+    350  0a01		       20 2d		      li	menu_area1_x+8
+    351  0a03		       51		      lr	R1,a
+    352  0a04		       20 0a		      li	menu_area1_y+10
+    353  0a06		       52		      lr	R2,a
+      0  0a07					      JSR	text_out_upper
+      1  0a07		       1a		      di
+      2  0a08		       28 09 03 	      pi	text_out_upper
+      3  0a0b		       1b		      ei
+    355  0a0c		       2a 18 12 	      dci	menu_text2
+    356  0a0f		       20 2d		      li	menu_area1_x+8
+    357  0a11		       51		      lr	R1,a
+    358  0a12		       20 10		      li	menu_area1_y+16
+    359  0a14		       52		      lr	R2,a
+      0  0a15					      JSR	text_out_upper
+      1  0a15		       1a		      di
+      2  0a16		       28 09 03 	      pi	text_out_upper
+      3  0a19		       1b		      ei
+    361  0a1a		       2a 18 1b 	      dci	menu_text3
+    362  0a1d		       20 2d		      li	menu_area1_x+8
+    363  0a1f		       51		      lr	R1,a
+    364  0a20		       20 16		      li	menu_area1_y+22
+    365  0a22		       52		      lr	R2,a
+      0  0a23					      JSR	text_out_upper
+      1  0a23		       1a		      di
+      2  0a24		       28 09 03 	      pi	text_out_upper
+      3  0a27		       1b		      ei
+    367  0a28
+      0  0a28					      JSR	wait_a_while_joy
+      1  0a28		       1a		      di
+      2  0a29		       28 09 83 	      pi	wait_a_while_joy
+      3  0a2c		       1b		      ei
+    369  0a2d
+    370  0a2d							; counting text entries per page, start at 0
+    371  0a2d		       70		      clr
+    372  0a2e		       2a 28 07 	      dci	cart_text_no
+    373  0a31		       17		      st
+    374  0a32		       17		      st		; clear cart_page_no also
+    375  0a33		       17		      st		; and pointer_pos
+    376  0a34
+    377  0a34				   next_page
+    378  0a34		       20 40		      li	$40	; light grey
+    379  0a36		       51		      lr	R1,a
+    380  0a37		       20 c0		      li	$c0	; Only bkg
+    381  0a39		       50		      lr	R0,a
+      0  0a3a					      JSR	save_clear_screen
+      1  0a3a		       1a		      di
+      2  0a3b		       28 1c ea 	      pi	save_clear_screen
+      3  0a3e		       1b		      ei
+    383  0a3f
+    384  0a3f		       70		      clr		; pointer at top of screen
+    385  0a40		       2a 28 09 	      dci	pointer_pos
+    386  0a43		       17		      st
+    387  0a44
+      0  0a44					      JSR	draw_pointer
+      1  0a44		       1a		      di
+      2  0a45		       28 0b 81 	      pi	draw_pointer
+      3  0a48		       1b		      ei
+    389  0a49
+    390  0a49		       2a 28 08 	      dci	cart_page_no	; copy page_no to text_no, as we increment and overwrite it
+    391  0a4c		       16		      lm
+    392  0a4d		       2a 28 07 	      dci	cart_text_no
+    393  0a50		       17		      st
+    394  0a51
+    395  0a51				   text_print
+    396  0a51		       2a 28 07 	      dci	cart_text_no
+    397  0a54		       16		      lm
+    398  0a55		       52		      lr	R2,a	; y-pos
+    399  0a56		       15		      sl	4	;32
+    400  0a57		       13		      sl	1
+    401  0a58		       5b		      lr	HL,a	; offset is 256-byte aligned
+    402  0a59		       42		      lr	a,R2	; div 8 as page offset
+    403  0a5a		       12		      sr	1
+    404  0a5b		       12		      sr	1
+    405  0a5c		       12		      sr	1
+    406  0a5d		       24 19		      ai	>cart_text
+    407  0a5f		       5a		      lr	HU,a
+    408  0a60		       10		      lr	dc,h
+    409  0a61		       42		      lr	a,R2	; multply y-pos with 8
+    410  0a62		       21 07		      ni	7
+    411  0a64		       13		      sl	1
+    412  0a65		       13		      sl	1
+    413  0a66		       13		      sl	1
+    414  0a67		       24 08		      ai	menu_text1_start_y
+    415  0a69		       52		      lr	R2,a
+    416  0a6a		       20 08		      li	menu_text1_start_x
+    417  0a6c		       51		      lr	R1,a
+    418  0a6d
+      0  0a6d					      JSR	text_out_upper
+      1  0a6d		       1a		      di
+      2  0a6e		       28 09 03 	      pi	text_out_upper
+      3  0a71		       1b		      ei
+    420  0a72		       2a 28 07 	      dci	cart_text_no
+      0  0a75					      INC_MEM	R0
+      1  0a75
+      2  0a75		       16		      lm
+      3  0a76		       1f		      inc
+      4  0a77		       50		      lr	R0,A
+      5  0a78		       20 ff		      li	$ff
+      6  0a7a		       8e		      adc
+      7  0a7b		       40		      lr	A,R0
+      8  0a7c		       17		      st
+      9  0a7d
+    422  0a7d		       21 07		      ni	7	; 6 Texte per screen
+    423  0a7f		       25 06		      ci	6
+    424  0a81		       94 cf		      bnz	text_print
+    425  0a83
+    426  0a83
+    427  0a83
+    428  0a83				   user_input
+      0  0a83					      JSR	wait_short
+      1  0a83		       1a		      di
+      2  0a84		       28 09 bc 	      pi	wait_short
+      3  0a87		       1b		      ei
+      0  0a88					      JSR	get_joystick
+      1  0a88		       1a		      di
+      2  0a89		       28 0b c7 	      pi	get_joystick
+      3  0a8c		       1b		      ei
+    431  0a8d
+    432  0a8d		       40		      lr	a,R0
+    433  0a8e		       21 80		      ni	joy_push
+    434  0a90		       84 04		      bz	j0
+    435  0a92		       29 0b 18 	      jmp	start_game
+    436  0a95				   j0
+    437  0a95		       40		      lr	a,R0
+    438  0a96		       21 02		      ni	joy_left
+    439  0a98		       84 16		      bz	j1
+    440  0a9a		       2a 28 08 	      dci	cart_page_no
+    441  0a9d		       16		      lm
+    442  0a9e		       25 00		      ci	0	; check if we are at the lowest page
+    443  0aa0		       84 0e		      bz	j1
+    444  0aa2		       2a 28 08 	      dci	cart_page_no
+    445  0aa5		       20 f8		      li	$f8	; complement of 8
+    446  0aa7		       88		      am
+    447  0aa8		       2a 28 08 	      dci	cart_page_no
+    448  0aab		       17		      st
+    449  0aac		       29 0a 34 	      jmp	next_page
+    450  0aaf				   j1
+    451  0aaf		       40		      lr	a,R0
+    452  0ab0		       21 01		      ni	joy_right
+    453  0ab2		       84 18		      bz	j2
+    454  0ab4		       2a 28 08 	      dci	cart_page_no
+    455  0ab7		       16		      lm
+    456  0ab8		       2a 19 c0 	      dci	cart_text +(6*32)	; we store max pagenumber in first free textslot
+    457  0abb		       8d		      cm		; check if we are at the highest page
+    458  0abc		       84 0e		      bz	j2
+    459  0abe		       2a 28 08 	      dci	cart_page_no
+    460  0ac1		       20 08		      li	$8	; add 8 , as we skip the last text
+    461  0ac3		       88		      am
+    462  0ac4		       2a 28 08 	      dci	cart_page_no
+    463  0ac7		       17		      st
+    464  0ac8		       29 0a 34 	      jmp	next_page
+    465  0acb				   j2
+    466  0acb		       40		      lr	a,R0
+    467  0acc		       21 08		      ni	joy_forward
+    468  0ace		       84 21		      bz	j3
+    469  0ad0		       2a 28 09 	      dci	pointer_pos
+    470  0ad3		       16		      lm
+    471  0ad4		       25 00		      ci	0	; check if we are at the highest point
+    472  0ad6		       84 19		      bz	j3
+      0  0ad8					      JSR	clear_pointer
+      1  0ad8		       1a		      di
+      2  0ad9		       28 0b a4 	      pi	clear_pointer
+      3  0adc		       1b		      ei
+    474  0add		       2a 28 09 	      dci	pointer_pos
+      0  0ae0					      DEC_MEM	R0
+      1  0ae0
+      2  0ae0		       16		      lm
+      3  0ae1		       50		      lr	R0,A
+      4  0ae2		       30		      ds	R0
+      5  0ae3		       20 ff		      li	$ff
+      6  0ae5		       8e		      adc
+      7  0ae6		       40		      lr	A,R0
+      8  0ae7		       17		      st
+      9  0ae8
+      0  0ae8					      JSR	draw_pointer
+      1  0ae8		       1a		      di
+      2  0ae9		       28 0b 81 	      pi	draw_pointer
+      3  0aec		       1b		      ei
+    477  0aed		       29 0a 83 	      jmp	user_input
+    478  0af0				   j3
+    479  0af0		       40		      lr	a,R0
+    480  0af1		       21 04		      ni	joy_backward
+    481  0af3		       84 21		      bz	j4
+    482  0af5		       2a 28 09 	      dci	pointer_pos
+    483  0af8		       16		      lm
+    484  0af9		       25 05		      ci	5	; check if we are at the lowest point
+    485  0afb		       84 19		      bz	j4
+      0  0afd					      JSR	clear_pointer
+      1  0afd		       1a		      di
+      2  0afe		       28 0b a4 	      pi	clear_pointer
+      3  0b01		       1b		      ei
+    487  0b02		       2a 28 09 	      dci	pointer_pos
+      0  0b05					      INC_MEM	R0
+      1  0b05
+      2  0b05		       16		      lm
+      3  0b06		       1f		      inc
+      4  0b07		       50		      lr	R0,A
+      5  0b08		       20 ff		      li	$ff
+      6  0b0a		       8e		      adc
+      7  0b0b		       40		      lr	A,R0
+      8  0b0c		       17		      st
+      9  0b0d
+      0  0b0d					      JSR	draw_pointer
+      1  0b0d		       1a		      di
+      2  0b0e		       28 0b 81 	      pi	draw_pointer
+      3  0b11		       1b		      ei
+    490  0b12		       29 0a 83 	      jmp	user_input
+    491  0b15				   j4
+    492  0b15
+    493  0b15		       29 0a 83 	      jmp	user_input
+    494  0b18
+    495  0b18
+    496  0b18				   start_game
+    497  0b18							; Fetch game number , as page number + pointer
+    498  0b18		       2a 28 08 	      dci	cart_page_no
+    499  0b1b		       16		      lm
+    500  0b1c		       2a 28 09 	      dci	pointer_pos
+    501  0b1f		       88		      am
+    502  0b20		       1f		      inc		; to avoid 0 as slotnumber
+    503  0b21		       bd		      outs	$d	; Write to Port $0D
+    504  0b22
+    505  0b22		       20 20		      li	$20	; light green
+    506  0b24		       51		      lr	R1,a
+    507  0b25		       20 c0		      li	$c0	; Only bkg
+    508  0b27		       50		      lr	R0,a
+      0  0b28					      JSR	save_clear_screen
+      1  0b28		       1a		      di
+      2  0b29		       28 1c ea 	      pi	save_clear_screen
+      3  0b2c		       1b		      ei
+    510  0b2d
+    511  0b2d		       2a 18 29 	      dci	menu_text4
+    512  0b30		       20 08		      li	menu_text1_start_x
+    513  0b32		       51		      lr	R1,a
+    514  0b33		       20 08		      li	menu_text1_start_y
+    515  0b35		       52		      lr	R2,a
+      0  0b36					      JSR	text_out_upper
+      1  0b36		       1a		      di
+      2  0b37		       28 09 03 	      pi	text_out_upper
+      3  0b3a		       1b		      ei
+    517  0b3b		       2a 18 39 	      dci	menu_text4a
+    518  0b3e		       20 08		      li	menu_text1_start_x
+    519  0b40		       51		      lr	R1,a
+    520  0b41		       20 10		      li	menu_text1_start_y+8
+    521  0b43		       52		      lr	R2,a
+      0  0b44					      JSR	text_out_upper
+      1  0b44		       1a		      di
+      2  0b45		       28 09 03 	      pi	text_out_upper
+      3  0b48		       1b		      ei
+    523  0b49
+    524  0b49		       2a 18 48 	      dci	menu_text5
+    525  0b4c		       20 08		      li	menu_text1_start_x
+    526  0b4e		       51		      lr	R1,a
+    527  0b4f		       20 1c		      li	menu_text1_start_y+20
+    528  0b51		       52		      lr	R2,a
+      0  0b52					      JSR	text_out_upper
+      1  0b52		       1a		      di
+      2  0b53		       28 09 03 	      pi	text_out_upper
+      3  0b56		       1b		      ei
+    530  0b57		       2a 18 58 	      dci	menu_text5a
+    531  0b5a		       20 08		      li	menu_text1_start_x
+    532  0b5c		       51		      lr	R1,a
+    533  0b5d		       20 24		      li	menu_text1_start_y+28
+    534  0b5f		       52		      lr	R2,a
+      0  0b60					      JSR	text_out_upper
+      1  0b60		       1a		      di
+      2  0b61		       28 09 03 	      pi	text_out_upper
+      3  0b64		       1b		      ei
+    536  0b65
+    537  0b65		       2a 18 6a 	      dci	menu_text6
+    538  0b68		       20 08		      li	menu_text1_start_x
+    539  0b6a		       51		      lr	R1,a
+    540  0b6b		       20 30		      li	menu_text1_start_y+40
+    541  0b6d		       52		      lr	R2,a
+      0  0b6e					      JSR	text_out_upper
+      1  0b6e		       1a		      di
+      2  0b6f		       28 09 03 	      pi	text_out_upper
+      3  0b72		       1b		      ei
+    543  0b73
+    544  0b73				   endless
+      0  0b73					      DELAY	1
+      1  0b73		       20 01		      li	1
+      2  0b75		       55		      lr	R5,a
+      3  0b76				   .delay1
+      4  0b76		       20 00		      LI	$00
+      5  0b78				   .dlyloop
+      6  0b78		       1f		      inc
+      7  0b79		       94 fe		      BNZ	.dlyloop
+      8  0b7b		       35		      DS	R5
+      9  0b7c		       94 f9		      BNZ	.delay1
+    546  0b7e		       29 0b 73 	      jmp	endless
+    547  0b81
+    548  0b81
+    549  0b81				   draw_pointer
+      0  0b81					      SUBFUNC
+      0  0b81					      SUBFUNC_NO_EI
+      1  0b81		       08		      lr	k,pc1
+      2  0b82		       00		      lr	a,ku
+      3  0b83		       5e		      lr	d,a
+      4  0b84		       01		      lr	a,kl
+      5  0b85		       5e		      lr	d,a
+      2  0b86		       1b		      ei
+    551  0b87		       20 00		      li	menu_pointer_start_x
+    552  0b89		       51		      lr	R1,a
+    553  0b8a		       2a 28 09 	      dci	pointer_pos
+    554  0b8d		       16		      lm
+    555  0b8e		       13		      sl	1
+    556  0b8f		       13		      sl	1
+    557  0b90		       13		      sl	1
+    558  0b91		       24 08		      ai	menu_text1_start_y
+    559  0b93		       52		      lr	R2,a
+    560  0b94		       2a 18 78 	      dci	pointer_text
+      0  0b97					      JSR	text_out_upper
+      1  0b97		       1a		      di
+      2  0b98		       28 09 03 	      pi	text_out_upper
+      3  0b9b		       1b		      ei
+      0  0b9c					      RTS
+      1  0b9c		       1a		      di
+      2  0b9d		       4d		      lr	a,i
+      3  0b9e		       4d		      lr	a,i
+      4  0b9f		       05		      lr	kl,a
+      5  0ba0		       4c		      lr	a,s
+      6  0ba1		       04		      lr	ku,a
+      7  0ba2		       09		      lr	pc1,k
+      8  0ba3		       1c		      pop
+    563  0ba4
+    564  0ba4				   clear_pointer
+      0  0ba4					      SUBFUNC
+      0  0ba4					      SUBFUNC_NO_EI
+      1  0ba4		       08		      lr	k,pc1
+      2  0ba5		       00		      lr	a,ku
+      3  0ba6		       5e		      lr	d,a
+      4  0ba7		       01		      lr	a,kl
+      5  0ba8		       5e		      lr	d,a
+      2  0ba9		       1b		      ei
+    566  0baa		       20 00		      li	menu_pointer_start_x
+    567  0bac		       51		      lr	R1,a
+    568  0bad		       2a 28 09 	      dci	pointer_pos
+    569  0bb0		       16		      lm
+    570  0bb1		       13		      sl	1
+    571  0bb2		       13		      sl	1
+    572  0bb3		       13		      sl	1
+    573  0bb4		       24 08		      ai	menu_text1_start_y
+    574  0bb6		       52		      lr	R2,a
+    575  0bb7		       2a 18 7a 	      dci	pointer_clear
+      0  0bba					      JSR	text_out_upper
+      1  0bba		       1a		      di
+      2  0bbb		       28 09 03 	      pi	text_out_upper
+      3  0bbe		       1b		      ei
+      0  0bbf					      RTS
+      1  0bbf		       1a		      di
+      2  0bc0		       4d		      lr	a,i
+      3  0bc1		       4d		      lr	a,i
+      4  0bc2		       05		      lr	kl,a
+      5  0bc3		       4c		      lr	a,s
+      6  0bc4		       04		      lr	ku,a
+      7  0bc5		       09		      lr	pc1,k
+      8  0bc6		       1c		      pop
+    578  0bc7
+    579  0bc7
+    580  0bc7				   get_joystick
+      0  0bc7					      SUBFUNC
+      0  0bc7					      SUBFUNC_NO_EI
+      1  0bc7		       08		      lr	k,pc1
+      2  0bc8		       00		      lr	a,ku
+      3  0bc9		       5e		      lr	d,a
+      4  0bca		       01		      lr	a,kl
+      5  0bcb		       5e		      lr	d,a
+      2  0bcc		       1b		      ei
+    582  0bcd							; Taken from VesWiki
+    583  0bcd				   wait.4.controller.input
+    584  0bcd							; see if one of the hand controllers has moved
+    585  0bcd		       70		      clr		; clear accumulator
+    586  0bce		       b0		      outs	0	; enable input from both hand controllers
+    587  0bcf		       b1		      outs	1	; clear latch of port of right hand controller
+    588  0bd0		       b4		      outs	4	; clear latch of port of left hand controller
+    589  0bd1		       a1		      ins	1	; fetch inverted data from right hand controller
+    590  0bd2		       18		      com		; invert controller data (a %1 now means active)
+    591  0bd3		       94 05		      bnz	wait.4.controller.input.end	; if no movement then input is 0 -> no branch
+    592  0bd5							; check the other controller
+    593  0bd5		       a4		      ins	4	; fetch inverted data from left hand controller
+    594  0bd6		       18		      com		; invert controller data (if bit is 1 it means active)
+    595  0bd7		       84 f5		      bz	wait.4.controller.input	; if there's no indata repeat
+    596  0bd9
+    597  0bd9				   wait.4.controller.input.end
+    598  0bd9
+    599  0bd9		       50		      lr	R0,a	; store it R0
+    600  0bda
+      0  0bda					      RTS
+      1  0bda		       1a		      di
+      2  0bdb		       4d		      lr	a,i
+      3  0bdc		       4d		      lr	a,i
+      4  0bdd		       05		      lr	kl,a
+      5  0bde		       4c		      lr	a,s
+      6  0bdf		       04		      lr	ku,a
+      7  0be0		       09		      lr	pc1,k
+      8  0be1		       1c		      pop
+    602  0be2
+    603  0be2				   get_joystick_no_wait
+      0  0be2					      SUBFUNC
+      0  0be2					      SUBFUNC_NO_EI
+      1  0be2		       08		      lr	k,pc1
+      2  0be3		       00		      lr	a,ku
+      3  0be4		       5e		      lr	d,a
+      4  0be5		       01		      lr	a,kl
+      5  0be6		       5e		      lr	d,a
+      2  0be7		       1b		      ei
+    605  0be8							; Taken from VesWiki
+    606  0be8				   wait.4.controller.input2
+    607  0be8							; see if one of the hand controllers has moved
+    608  0be8		       70		      clr		; clear accumulator
+    609  0be9		       b0		      outs	0	; enable input from both hand controllers
+    610  0bea		       b1		      outs	1	; clear latch of port of right hand controller
+    611  0beb		       b4		      outs	4	; clear latch of port of left hand controller
+    612  0bec		       a1		      ins	1	; fetch inverted data from right hand controller
+    613  0bed		       18		      com		; invert controller data (a %1 now means active)
+    614  0bee		       94 03		      bnz	wait.4.controller.input2.end	; if no movement then input is 0 -> no branch
+    615  0bf0							; check the other controller
+    616  0bf0		       a4		      ins	4	; fetch inverted data from left hand controller
+    617  0bf1		       18		      com		; invert controller data (if bit is 1 it means active)
+    618  0bf2
+    619  0bf2				   wait.4.controller.input2.end
+    620  0bf2
+    621  0bf2		       50		      lr	R0,a	; store it R0
+    622  0bf3
+      0  0bf3					      RTS
+      1  0bf3		       1a		      di
+      2  0bf4		       4d		      lr	a,i
+      3  0bf5		       4d		      lr	a,i
+      4  0bf6		       05		      lr	kl,a
+      5  0bf7		       4c		      lr	a,s
+      6  0bf8		       04		      lr	ku,a
+      7  0bf9		       09		      lr	pc1,k
+      8  0bfa		       1c		      pop
+    624  0bfb
+    625  0bfb
+    626  0bfb				   fill1
+    627  0bfb		       25 00 41 10*	      .byte.b	menu_area1_x,menu_area1_y,menu_area1_x2,menu_area1_y2,menu_area1_color
+    628  0c00
+    629  0c00				   fill1a
+    630  0c00		       28 11 3e 1b*	      .byte.b	menu_area1a_x,menu_area1a_y,menu_area1a_x2,menu_area1a_y2,menu_area1a_color
+    631  0c05
+    632  0c05				   fill2
+    633  0c05		       3f 14 27 14*	      .byte.b	menu_area2_x,menu_area2_y,menu_area2_x2,menu_area2_y2,menu_area2_color
+    634  0c0a
+    635  0c0a				   fill3
+    636  0c0a		       3c 29 2a 0f*	      .byte.b	menu_area3_x,menu_area3_y,menu_area3_x2,menu_area3_y2,menu_area3_color
+    637  0c0f
+    638  0c0f							; increment is done by 2
+    639  0c0f							;align $02
+    640  0c0f							;include "../music/music_data.asm"
+    641  0c0f				   menu1
+------- FILE logo_menu.asm LEVEL 2 PASS 3
+      0  0c0f					      include	"logo_menu.asm"
+      1  0c0f		       66 3a		      .byte.b	$66, $3a	; x size (102) and y size (58)
+      2  0c11		       40		      .byte.b	$40	;  "light blue" palette for line 0 , data following :
+      3  0c12		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+      4  0c2c		       40		      .byte.b	$40	;  "light blue" palette for line 1 , data following :
+      5  0c2d		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+      6  0c47		       40		      .byte.b	$40	;  "light blue" palette for line 2 , data following :
+      7  0c48		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$fe,$aa,$aa,$af,$fe,$aa,$aa,$af,$fa,$aa,$aa,$af,$fe,$aa,$aa,$af,$f0
+      8  0c62		       40		      .byte.b	$40	;  "light blue" palette for line 3 , data following :
+      9  0c63		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$fa,$aa,$aa,$ab,$fa,$aa,$aa,$ab,$fa,$aa,$aa,$ab,$fa,$aa,$aa,$ab,$f0
+     10  0c7d		       40		      .byte.b	$40	;  "light blue" palette for line 4 , data following :
+     11  0c7e		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$f0
+     12  0c98		       40		      .byte.b	$40	;  "light blue" palette for line 5 , data following :
+     13  0c99		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$fa,$5a,$ff,$ff,$fa,$bf,$ff,$ff,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$f0
+     14  0cb3		       40		      .byte.b	$40	;  "light blue" palette for line 6 , data following :
+     15  0cb4		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$af,$5f,$af,$ff,$fe,$aa,$aa,$af,$fa,$aa,$aa,$ab,$fa,$aa,$aa,$af,$fa,$aa,$aa,$ab,$f0
+     16  0cce		       40		      .byte.b	$40	;  "light blue" palette for line 7 , data following :
+     17  0ccf		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$fa,$ff,$d7,$fb,$ff,$ff,$ff,$ff,$ab,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$f0
+     18  0ce9		       40		      .byte.b	$40	;  "light blue" palette for line 8 , data following :
+     19  0cea		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ef,$ff,$d7,$fe,$ff,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$fa,$bf,$ff,$ab,$f0
+     20  0d04		       40		      .byte.b	$40	;  "light blue" palette for line 9 , data following :
+     21  0d05		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ef,$ff,$f5,$fe,$ff,$fa,$aa,$aa,$ab,$fa,$bf,$ff,$ab,$fa,$aa,$aa,$ab,$fa,$bf,$ff,$ab,$f0
+     22  0d1f		       40		      .byte.b	$40	;  "light blue" palette for line 10 , data following :
+     23  0d20		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$bf,$ff,$f5,$ff,$bf,$fe,$aa,$aa,$af,$fa,$bf,$ff,$ab,$fa,$aa,$aa,$af,$fa,$bf,$ff,$ab,$f0
+     24  0d3a		       40		      .byte.b	$40	;  "light blue" palette for line 11 , data following :
+     25  0d3b		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$bf,$ff,$ff,$ff,$bf,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     26  0d55		       40		      .byte.b	$40	;  "light blue" palette for line 12 , data following :
+     27  0d56		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$bf,$ea,$aa,$ab,$bf,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     28  0d70		       40		      .byte.b	$40	;  "light blue" palette for line 13 , data following :
+     29  0d71		       ff ff ff fe*	      .byte.b	$ff,$ff,$ff,$fe,$af,$80,$00,$02,$bf,$ff,$ff,$ff,$ff,$bb,$ba,$fa,$ba,$ba,$bb,$fa,$bb,$bf,$ff,$ff,$ff,$f0
+     30  0d8b		       40		      .byte.b	$40	;  "light blue" palette for line 14 , data following :
+     31  0d8c		       ff ff ff f9*	      .byte.b	$ff,$ff,$ff,$f9,$6f,$80,$00,$00,$bf,$ff,$ff,$ff,$ff,$bb,$bb,$bb,$fb,$bb,$bb,$fb,$bb,$bf,$ff,$ff,$ff,$f0
+     32  0da6		       40		      .byte.b	$40	;  "light blue" palette for line 15 , data following :
+     33  0da7		       ff ff ff f9*	      .byte.b	$ff,$ff,$ff,$f9,$6f,$80,$00,$00,$bf,$ff,$ff,$ff,$ff,$bb,$bb,$ba,$fb,$ba,$bb,$fa,$bb,$bf,$ff,$ff,$ff,$f0
+     34  0dc1		       40		      .byte.b	$40	;  "light blue" palette for line 16 , data following :
+     35  0dc2		       ff ff ff f9*	      .byte.b	$ff,$ff,$ff,$f9,$6f,$80,$aa,$80,$bf,$ff,$ff,$ff,$ff,$bb,$bb,$bb,$fb,$bb,$fb,$fb,$be,$ff,$ff,$ff,$ff,$f0
+     36  0ddc		       40		      .byte.b	$40	;  "light blue" palette for line 17 , data following :
+     37  0ddd		       ff ff ff fe*	      .byte.b	$ff,$ff,$ff,$fe,$af,$ea,$ff,$ea,$ff,$ff,$ff,$ff,$ff,$ef,$ba,$fa,$ba,$bb,$fa,$bb,$be,$ff,$ff,$ff,$ff,$f0
+     38  0df7		       40		      .byte.b	$40	;  "light blue" palette for line 18 , data following :
+     39  0df8		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ef,$ff,$ff,$fe,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     40  0e12		       40		      .byte.b	$40	;  "light blue" palette for line 19 , data following :
+     41  0e13		       ff ff ea aa*	      .byte.b	$ff,$ff,$ea,$aa,$aa,$ff,$ff,$fa,$aa,$aa,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     42  0e2d		       40		      .byte.b	$40	;  "light blue" palette for line 20 , data following :
+     43  0e2e		       ff ff fe aa*	      .byte.b	$ff,$ff,$fe,$aa,$aa,$ab,$ff,$ea,$aa,$af,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     44  0e48		       40		      .byte.b	$40	;  "light blue" palette for line 21 , data following :
+     45  0e49		       ff ff fb ea*	      .byte.b	$ff,$ff,$fb,$ea,$aa,$aa,$aa,$aa,$aa,$fb,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     46  0e63		       40		      .byte.b	$40	;  "light blue" palette for line 22 , data following :
+     47  0e64		       ff ff ef fe*	      .byte.b	$ff,$ff,$ef,$fe,$ff,$ff,$ff,$ff,$ef,$fe,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     48  0e7e		       40		      .byte.b	$40	;  "light blue" palette for line 23 , data following :
+     49  0e7f		       ff ff bf fe*	      .byte.b	$ff,$ff,$bf,$fe,$ff,$ff,$ff,$ff,$ef,$ff,$bf,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     50  0e99		       40		      .byte.b	$40	;  "light blue" palette for line 24 , data following :
+     51  0e9a		       ff fe ff fe*	      .byte.b	$ff,$fe,$ff,$fe,$f5,$75,$75,$77,$ef,$ff,$ef,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     52  0eb4		       40		      .byte.b	$40	;  "light blue" palette for line 25 , data following :
+     53  0eb5		       ff fb ff fb*	      .byte.b	$ff,$fb,$ff,$fb,$fd,$f7,$77,$f7,$fa,$ff,$ef,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     54  0ecf		       40		      .byte.b	$40	;  "light blue" palette for line 26 , data following :
+     55  0ed0		       ff ef ff ab*	      .byte.b	$ff,$ef,$ff,$ab,$fd,$f5,$75,$77,$f9,$bf,$fb,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     56  0eea		       40		      .byte.b	$40	;  "light blue" palette for line 27 , data following :
+     57  0eeb		       ff bf fe fb*	      .byte.b	$ff,$bf,$fe,$fb,$fd,$f5,$ff,$77,$f9,$6f,$fb,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     58  0f05		       40		      .byte.b	$40	;  "light blue" palette for line 28 , data following :
+     59  0f06		       ff bf fb fb*	      .byte.b	$ff,$bf,$fb,$fb,$fd,$f7,$75,$77,$f9,$5b,$fe,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     60  0f20		       40		      .byte.b	$40	;  "light blue" palette for line 29 , data following :
+     61  0f21		       ff ef fe fb*	      .byte.b	$ff,$ef,$fe,$fb,$ff,$ff,$ff,$ff,$f9,$6f,$fe,$7f,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     62  0f3b		       40		      .byte.b	$40	;  "light blue" palette for line 30 , data following :
+     63  0f3c		       ff ef ff be*	      .byte.b	$ff,$ef,$ff,$be,$ff,$ff,$ff,$ff,$e5,$bf,$f9,$5f,$ff,$ff,$ff,$ff,$ff,$ea,$fa,$af,$ea,$ab,$af,$ff,$ff,$f0
+     64  0f56		       40		      .byte.b	$40	;  "light blue" palette for line 31 , data following :
+     65  0f57		       ff fb fe ae*	      .byte.b	$ff,$fb,$fe,$ae,$ff,$ff,$ff,$ff,$e6,$af,$e5,$57,$ff,$ff,$ff,$ff,$ff,$aa,$ea,$ab,$ea,$ab,$af,$ff,$ff,$f0
+     66  0f71		       40		      .byte.b	$40	;  "light blue" palette for line 32 , data following :
+     67  0f72		       ff fe ba aa*	      .byte.b	$ff,$fe,$ba,$aa,$ff,$ff,$ff,$ff,$ea,$ab,$95,$55,$7f,$ff,$ff,$ff,$ff,$fa,$eb,$eb,$ff,$eb,$af,$ff,$ff,$f0
+     68  0f8c		       40		      .byte.b	$40	;  "light blue" palette for line 33 , data following :
+     69  0f8d		       ff ff ea 9a*	      .byte.b	$ff,$ff,$ea,$9a,$bf,$fa,$ab,$ff,$aa,$aa,$55,$55,$55,$ff,$ff,$ff,$ff,$fa,$eb,$eb,$ff,$ab,$aa,$bf,$ff,$f0
+     70  0fa7		       40		      .byte.b	$40	;  "light blue" palette for line 34 , data following :
+     71  0fa8		       ff ff fa 9a*	      .byte.b	$ff,$ff,$fa,$9a,$aa,$a9,$5a,$aa,$aa,$a9,$55,$55,$55,$57,$ff,$ff,$ff,$fa,$ea,$ab,$ff,$af,$aa,$af,$ff,$f0
+     72  0fc2		       40		      .byte.b	$40	;  "light blue" palette for line 35 , data following :
+     73  0fc3		       ff ff ff 9a*	      .byte.b	$ff,$ff,$ff,$9a,$aa,$a9,$5a,$aa,$aa,$a5,$55,$55,$55,$55,$55,$ff,$ff,$fa,$fa,$ab,$fe,$bf,$af,$af,$ff,$f0
+     74  0fdd		       40		      .byte.b	$40	;  "light blue" palette for line 36 , data following :
+     75  0fde		       ff ff fe 5a*	      .byte.b	$ff,$ff,$fe,$5a,$bf,$fa,$ab,$ff,$aa,$95,$55,$55,$55,$55,$57,$ff,$ff,$fa,$ff,$eb,$fe,$bf,$af,$af,$ff,$f0
+     76  0ff8		       40		      .byte.b	$40	;  "light blue" palette for line 37 , data following :
+     77  0ff9		       ff ff fe 56*	      .byte.b	$ff,$ff,$fe,$56,$bf,$ff,$ff,$ff,$aa,$95,$55,$55,$55,$55,$5f,$ff,$ff,$fa,$ff,$eb,$fa,$ff,$aa,$af,$ff,$f0
+     78  1013		       40		      .byte.b	$40	;  "light blue" palette for line 38 , data following :
+     79  1014		       ff ff fe 96*	      .byte.b	$ff,$ff,$fe,$96,$ff,$ff,$ff,$ff,$ea,$55,$55,$55,$55,$55,$ff,$ff,$ff,$fa,$ff,$eb,$fa,$ff,$ea,$bf,$ff,$f0
+     80  102e		       40		      .byte.b	$40	;  "light blue" palette for line 39 , data following :
+     81  102f		       ff ff fe 56*	      .byte.b	$ff,$ff,$fe,$56,$ff,$fe,$af,$ff,$e5,$55,$55,$55,$55,$5f,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     82  1049		       40		      .byte.b	$40	;  "light blue" palette for line 40 , data following :
+     83  104a		       00 00 02 5b*	      .byte.b	$00,$00,$02,$5b,$ff,$f9,$5b,$ff,$f9,$55,$55,$55,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+     84  1064		       40		      .byte.b	$40	;  "light blue" palette for line 41 , data following :
+     85  1065		       00 00 02 5b*	      .byte.b	$00,$00,$02,$5b,$ff,$f8,$0b,$ff,$f9,$55,$55,$50,$00,$00,$00,$00,$02,$aa,$02,$a8,$0a,$a8,$28,$00,$00,$00
+     86  107f		       40		      .byte.b	$40	;  "light blue" palette for line 42 , data following :
+     87  1080		       00 00 00 ab*	      .byte.b	$00,$00,$00,$ab,$ff,$e0,$02,$ff,$f9,$55,$50,$00,$00,$00,$00,$00,$02,$aa,$8a,$aa,$0a,$aa,$28,$00,$00,$00
+     88  109a		       40		      .byte.b	$40	;  "light blue" palette for line 43 , data following :
+     89  109b		       00 00 00 2f*	      .byte.b	$00,$00,$00,$2f,$ff,$e0,$02,$ff,$fe,$55,$00,$00,$00,$00,$00,$00,$00,$02,$8a,$0a,$00,$0a,$28,$00,$00,$00
+     90  10b5		       40		      .byte.b	$40	;  "light blue" palette for line 44 , data following :
+     91  10b6		       00 00 00 2f*	      .byte.b	$00,$00,$00,$2f,$ff,$80,$00,$bf,$fe,$00,$00,$00,$00,$00,$00,$00,$00,$02,$8a,$0a,$00,$0a,$2a,$a0,$00,$00
+     92  10d0		       40		      .byte.b	$40	;  "light blue" palette for line 45 , data following :
+     93  10d1		       00 00 00 2f*	      .byte.b	$00,$00,$00,$2f,$ff,$80,$00,$bf,$fe,$00,$00,$00,$00,$00,$00,$00,$00,$aa,$8a,$0a,$02,$aa,$2a,$a8,$00,$00
+     94  10eb		       40		      .byte.b	$40	;  "light blue" palette for line 46 , data following :
+     95  10ec		       00 00 00 2f*	      .byte.b	$00,$00,$00,$2f,$fe,$00,$00,$2f,$fe,$00,$00,$00,$00,$00,$00,$00,$02,$80,$0a,$0a,$0a,$00,$28,$28,$00,$00
+     96  1106		       40		      .byte.b	$40	;  "light blue" palette for line 47 , data following :
+     97  1107		       00 00 00 bf*	      .byte.b	$00,$00,$00,$bf,$fe,$00,$00,$2f,$ff,$80,$00,$00,$00,$00,$00,$00,$02,$80,$0a,$0a,$0a,$00,$28,$28,$00,$00
+     98  1121		       40		      .byte.b	$40	;  "light blue" palette for line 48 , data following :
+     99  1122		       00 00 00 bf*	      .byte.b	$00,$00,$00,$bf,$f8,$00,$00,$0b,$ff,$80,$00,$00,$00,$00,$00,$00,$02,$aa,$8a,$aa,$0a,$aa,$2a,$a8,$00,$00
+    100  113c		       40		      .byte.b	$40	;  "light blue" palette for line 49 , data following :
+    101  113d		       00 00 02 ff*	      .byte.b	$00,$00,$02,$ff,$f8,$00,$00,$0b,$ff,$e0,$00,$00,$00,$00,$00,$00,$02,$aa,$82,$a8,$0a,$aa,$0a,$a0,$00,$00
+    102  1157		       80		      .byte.b	$80	;  "light grey" palette for line 50 , data following :
+    103  1158		       00 00 02 aa*	      .byte.b	$00,$00,$02,$aa,$a8,$00,$00,$0a,$aa,$a0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    104  1172		       80		      .byte.b	$80	;  "light grey" palette for line 51 , data following :
+    105  1173		       00 00 02 aa*	      .byte.b	$00,$00,$02,$aa,$a0,$00,$00,$02,$aa,$a0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    106  118d		       80		      .byte.b	$80	;  "light grey" palette for line 52 , data following :
+    107  118e		       00 00 02 aa*	      .byte.b	$00,$00,$02,$aa,$80,$00,$00,$00,$aa,$a0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    108  11a8		       80		      .byte.b	$80	;  "light grey" palette for line 53 , data following :
+    109  11a9		       00 00 0a aa*	      .byte.b	$00,$00,$0a,$aa,$00,$00,$00,$00,$2a,$a8,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    110  11c3		       80		      .byte.b	$80	;  "light grey" palette for line 54 , data following :
+    111  11c4		       00 00 0a aa*	      .byte.b	$00,$00,$0a,$aa,$00,$00,$00,$00,$2a,$a8,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    112  11de		       80		      .byte.b	$80	;  "light grey" palette for line 55 , data following :
+    113  11df		       00 00 aa a8*	      .byte.b	$00,$00,$aa,$a8,$00,$00,$00,$00,$0a,$aa,$80,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    114  11f9		       80		      .byte.b	$80	;  "light grey" palette for line 56 , data following :
+    115  11fa		       00 02 aa a8*	      .byte.b	$00,$02,$aa,$a8,$00,$00,$00,$00,$0a,$aa,$a0,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+    116  1214		       80		      .byte.b	$80	;  "light grey" palette for line 57 , data following :
+    117  1215		       00 00 00 00*	      .byte.b	$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00,$00
+------- FILE a_menu.asm
+    643  122f				   charset
+------- FILE logo_charset.asm LEVEL 2 PASS 3
+      0  122f					      include	"logo_charset.asm"
+      1  122f		       66 28		      .byte.b	$66, $28	; x size (102) and y size (40)
+      2  1231		       40		      .byte.b	$40	;  "light blue" palette for line 0 , data following :
+      3  1232		       ef ff af ff*	      .byte.b	$ef,$ff,$af,$ff,$eb,$ff,$af,$ff,$ab,$ff,$ab,$ff,$eb,$ff,$bb,$ff,$ab,$ff,$ab,$ff,$bb,$ff,$bf,$ff,$ff,$f0
+      4  124c		       40		      .byte.b	$40	;  "light blue" palette for line 1 , data following :
+      5  124d		       bb ff bb ff*	      .byte.b	$bb,$ff,$bb,$ff,$bf,$ff,$bb,$ff,$bf,$ff,$bf,$ff,$bf,$ff,$bb,$ff,$ef,$ff,$fb,$ff,$bb,$ff,$bf,$ff,$ff,$f0
+      6  1267		       40		      .byte.b	$40	;  "light blue" palette for line 2 , data following :
+      7  1268		       ab ff af ff*	      .byte.b	$ab,$ff,$af,$ff,$bf,$ff,$bb,$ff,$af,$ff,$af,$ff,$ba,$ff,$ab,$ff,$ef,$ff,$fb,$ff,$af,$ff,$bf,$ff,$ff,$f0
+      8  1282		       40		      .byte.b	$40	;  "light blue" palette for line 3 , data following :
+      9  1283		       bb ff bb ff*	      .byte.b	$bb,$ff,$bb,$ff,$bf,$ff,$bb,$ff,$bf,$ff,$bf,$ff,$be,$ff,$bb,$ff,$ef,$ff,$fb,$ff,$bb,$ff,$bf,$ff,$ff,$f0
+     10  129d		       40		      .byte.b	$40	;  "light blue" palette for line 4 , data following :
+     11  129e		       bb ff af ff*	      .byte.b	$bb,$ff,$af,$ff,$eb,$ff,$af,$ff,$ab,$ff,$bf,$ff,$eb,$ff,$bb,$ff,$ab,$ff,$af,$ff,$bb,$ff,$ab,$ff,$ff,$f0
+     12  12b8		       40		      .byte.b	$40	;  "light blue" palette for line 5 , data following :
+     13  12b9		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     14  12d3		       40		      .byte.b	$40	;  "light blue" palette for line 6 , data following :
+     15  12d4		       bf bf be ff*	      .byte.b	$bf,$bf,$be,$ff,$eb,$ff,$af,$ff,$eb,$ff,$af,$ff,$eb,$ff,$ab,$ff,$be,$ff,$bb,$ff,$bb,$bf,$bb,$ff,$ff,$f0
+     16  12ee		       40		      .byte.b	$40	;  "light blue" palette for line 7 , data following :
+     17  12ef		       ae bf ae ff*	      .byte.b	$ae,$bf,$ae,$ff,$be,$ff,$bb,$ff,$be,$ff,$bb,$ff,$bf,$ff,$ef,$ff,$be,$ff,$bb,$ff,$bb,$bf,$bb,$ff,$ff,$f0
+     18  1309		       40		      .byte.b	$40	;  "light blue" palette for line 8 , data following :
+     19  130a		       bb bf ba ff*	      .byte.b	$bb,$bf,$ba,$ff,$be,$ff,$af,$ff,$be,$ff,$af,$ff,$ef,$ff,$ef,$ff,$be,$ff,$bb,$ff,$bb,$bf,$ef,$ff,$ff,$f0
+     20  1324		       40		      .byte.b	$40	;  "light blue" palette for line 9 , data following :
+     21  1325		       bf bf be ff*	      .byte.b	$bf,$bf,$be,$ff,$be,$ff,$bf,$ff,$bb,$ff,$bb,$ff,$fb,$ff,$ef,$ff,$be,$ff,$bb,$ff,$bb,$bf,$bb,$ff,$ff,$f0
+     22  133f		       40		      .byte.b	$40	;  "light blue" palette for line 10 , data following :
+     23  1340		       bf bf be ff*	      .byte.b	$bf,$bf,$be,$ff,$eb,$ff,$bf,$ff,$ea,$ff,$bb,$ff,$af,$ff,$ef,$ff,$eb,$ff,$ef,$ff,$ee,$ff,$bb,$ff,$ff,$f0
+     24  135a		       40		      .byte.b	$40	;  "light blue" palette for line 11 , data following :
+     25  135b		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     26  1375		       40		      .byte.b	$40	;  "light blue" palette for line 12 , data following :
+     27  1376		       bb ff ab ff*	      .byte.b	$bb,$ff,$ab,$ff,$ab,$ff,$eb,$ff,$eb,$ff,$eb,$ff,$bb,$ff,$ab,$ff,$eb,$ff,$ab,$ff,$ab,$ff,$ab,$ff,$ff,$f0
+     28  1390		       40		      .byte.b	$40	;  "light blue" palette for line 13 , data following :
+     29  1391		       bb ff fb ff*	      .byte.b	$bb,$ff,$fb,$ff,$bb,$ff,$bb,$ff,$be,$ff,$be,$ff,$bb,$ff,$bf,$ff,$bf,$ff,$fb,$ff,$bb,$ff,$bb,$ff,$ff,$f0
+     30  13ab		       40		      .byte.b	$40	;  "light blue" palette for line 14 , data following :
+     31  13ac		       ef ff ef ff*	      .byte.b	$ef,$ff,$ef,$ff,$bb,$ff,$fb,$ff,$fb,$ff,$fb,$ff,$ab,$ff,$af,$ff,$ab,$ff,$ef,$ff,$ab,$ff,$ab,$ff,$ff,$f0
+     32  13c6		       40		      .byte.b	$40	;  "light blue" palette for line 15 , data following :
+     33  13c7		       ef ff bf ff*	      .byte.b	$ef,$ff,$bf,$ff,$bb,$ff,$fb,$ff,$ef,$ff,$be,$ff,$fb,$ff,$fb,$ff,$bb,$ff,$bf,$ff,$bb,$ff,$fb,$ff,$ff,$f0
+     34  13e1		       40		      .byte.b	$40	;  "light blue" palette for line 16 , data following :
+     35  13e2		       ef ff ab ff*	      .byte.b	$ef,$ff,$ab,$ff,$ab,$ff,$fb,$ff,$aa,$ff,$eb,$ff,$fb,$ff,$af,$ff,$af,$ff,$bf,$ff,$ab,$ff,$af,$ff,$ff,$f0
+     36  13fc		       40		      .byte.b	$40	;  "light blue" palette for line 17 , data following :
+     37  13fd		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     38  1417		       40		      .byte.b	$40	;  "light blue" palette for line 18 , data following :
+     39  1418		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$bf,$ff,$bb,$ff,$bb,$bf,$ab,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$bf,$ff,$ff,$f0
+     40  1432		       40		      .byte.b	$40	;  "light blue" palette for line 19 , data following :
+     41  1433		       ff ff ef ff*	      .byte.b	$ff,$ff,$ef,$ff,$bf,$ff,$bb,$ff,$fb,$ff,$fb,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ef,$ff,$ff,$f0
+     42  144d		       40		      .byte.b	$40	;  "light blue" palette for line 20 , data following :
+     43  144e		       ab ff ab ff*	      .byte.b	$ab,$ff,$ab,$ff,$bf,$ff,$ff,$ff,$aa,$bf,$ef,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$bf,$ff,$ff,$ff,$fb,$ff,$ff,$f0
+     44  1468		       40		      .byte.b	$40	;  "light blue" palette for line 21 , data following :
+     45  1469		       ff ff ef ff*	      .byte.b	$ff,$ff,$ef,$ff,$ff,$ff,$ff,$ff,$fb,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ef,$ff,$ff,$ff,$ff,$ff,$ef,$ff,$ff,$f0
+     46  1483		       40		      .byte.b	$40	;  "light blue" palette for line 22 , data following :
+     47  1484		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$bf,$ff,$ff,$ff,$bb,$bf,$ef,$ff,$ab,$ff,$bf,$ff,$bf,$ff,$bf,$ff,$ff,$ff,$bf,$ff,$ff,$f0
+     48  149e		       40		      .byte.b	$40	;  "light blue" palette for line 23 , data following :
+     49  149f		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     50  14b9		       40		      .byte.b	$40	;  "light blue" palette for line 24 , data following :
+     51  14ba		       ff ff fb ff*	      .byte.b	$ff,$ff,$fb,$ff,$fb,$ff,$bf,$ff,$fb,$ff,$ff,$ff,$ff,$ff,$ff,$bf,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     52  14d4		       40		      .byte.b	$40	;  "light blue" palette for line 25 , data following :
+     53  14d5		       ab ff ef ff*	      .byte.b	$ab,$ff,$ef,$ff,$eb,$ff,$af,$ff,$ea,$ff,$ff,$ff,$ab,$ff,$ff,$ef,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     54  14ef		       40		      .byte.b	$40	;  "light blue" palette for line 26 , data following :
+     55  14f0		       ff ff bf ff*	      .byte.b	$ff,$ff,$bf,$ff,$ab,$ff,$ab,$ff,$aa,$bf,$aa,$bf,$ff,$ff,$fa,$ab,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     56  150a		       40		      .byte.b	$40	;  "light blue" palette for line 27 , data following :
+     57  150b		       ab ff ef ff*	      .byte.b	$ab,$ff,$ef,$ff,$eb,$ff,$af,$ff,$ff,$ff,$ea,$ff,$ab,$ff,$ff,$ef,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     58  1525		       40		      .byte.b	$40	;  "light blue" palette for line 28 , data following :
+     59  1526		       ff ff fb ff*	      .byte.b	$ff,$ff,$fb,$ff,$fb,$ff,$bf,$ff,$ff,$ff,$fb,$ff,$ff,$ff,$ff,$bf,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     60  1540		       40		      .byte.b	$40	;  "light blue" palette for line 29 , data following :
+     61  1541		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     62  155b		       40		      .byte.b	$40	;  "light blue" palette for line 30 , data following :
+     63  155c		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     64  1576		       40		      .byte.b	$40	;  "light blue" palette for line 31 , data following :
+     65  1577		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     66  1591		       40		      .byte.b	$40	;  "light blue" palette for line 32 , data following :
+     67  1592		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     68  15ac		       40		      .byte.b	$40	;  "light blue" palette for line 33 , data following :
+     69  15ad		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     70  15c7		       40		      .byte.b	$40	;  "light blue" palette for line 34 , data following :
+     71  15c8		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     72  15e2		       40		      .byte.b	$40	;  "light blue" palette for line 35 , data following :
+     73  15e3		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     74  15fd		       40		      .byte.b	$40	;  "light blue" palette for line 36 , data following :
+     75  15fe		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     76  1618		       40		      .byte.b	$40	;  "light blue" palette for line 37 , data following :
+     77  1619		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     78  1633		       40		      .byte.b	$40	;  "light blue" palette for line 38 , data following :
+     79  1634		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+     80  164e		       40		      .byte.b	$40	;  "light blue" palette for line 39 , data following :
+     81  164f		       ff ff ff ff*	      .byte.b	$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$ff,$f0
+------- FILE a_menu.asm
+    645  1669
+    646  1700		       00 00 00 00*	      align	256
+    647  1700				   char_offset
+    648  1700							; x-off,y-off,size,color
+    649  1700							; x-off is 3+(x-pos/8)
+    650  1700				   space_off
+    651  1700		       17 12 04 80	      .byte.b	23,18,4,$80
+    652  1704				   excl_off
+    653  1704		       07 12 02 80	      .byte.b	7,18,2,$80
+    654  1708				   qoute_off
+    655  1708		       09 12 04 80	      .byte.b	9,18,4,$80
+    656  170c
+    657  170c				   hash_off		; menu-arrow
+    658  170c		       11 18 07 80	      .byte.b	17,24,7,$80
+    659  1710				   dollar_off
+    660  1710		       17 12 04 80	      .byte.b	23,18,4,$80
+    661  1714				   percent_off		; up arrow
+    662  1714		       0b 18 06 80	      .byte.b	11,24,6,$80
+    663  1718				   and_off		;  down arrow
+    664  1718		       0d 18 06 80	      .byte.b	13,24,6,$80
+    665  171c				   single_qoute_off
+    666  171c		       17 12 04 80	      .byte.b	23,18,4,$80
+    667  1720				   para_open_off		; left arrow
+    668  1720		       07 18 04 80	      .byte.b	7,24,4,$80
+    669  1724				   para_close_off		; right arrow
+    670  1724		       09 18 04 80	      .byte.b	9,24,4,$80
+    671  1728
+    672  1728				   aster_off
+    673  1728		       0b 12 06 80	      .byte.b	11,18,6,$80
+    674  172c				   plus_off
+    675  172c		       05 12 04 80	      .byte.b	5,18,4,$80
+    676  1730				   colon_off
+    677  1730		       13 12 04 80	      .byte.b	19,18,4,$80
+    678  1734				   minus_off
+    679  1734		       03 12 04 80	      .byte.b	3,18,4,$80
+    680  1738				   dot_off
+    681  1738		       11 12 04 80	      .byte.b	17,18,4,$80
+    682  173c				   slash_off
+    683  173c		       17 12 04 80	      .byte.b	23,18,4,$80
+    684  1740
+    685  1740
+    686  1740				   0_off
+    687  1740		       07 0c 04 80	      .byte.b	7,12,4,$80
+    688  1744				   1_off
+    689  1744		       09 0c 04 80	      .byte.b	9,12,4,$80
+    690  1748				   2_off
+    691  1748		       0b 0c 05 80	      .byte.b	11,12,5,$80
+    692  174c				   3_off
+    693  174c		       0d 0c 05 80	      .byte.b	13,12,5,$80
+    694  1750				   4_off
+    695  1750		       0f 0c 04 80	      .byte.b	15,12,4,$80
+    696  1754				   5_off
+    697  1754		       11 0c 04 80	      .byte.b	17,12,4,$80
+    698  1758				   6_off
+    699  1758		       13 0c 04 80	      .byte.b	19,12,4,$80
+    700  175c				   7_off
+    701  175c		       15 0c 04 80	      .byte.b	21,12,4,$80
+    702  1760				   8_off
+    703  1760		       17 0c 04 80	      .byte.b	23,12,4,$80
+    704  1764				   9_off
+    705  1764		       19 0c 04 80	      .byte.b	25,12,4,$80
+    706  1768				   doedot_off
+    707  1768		       15 12 04 80	      .byte.b	21,18,4,$80
+    708  176c
+    709  176c				   semicol_off		;empty
+    710  176c		       17 12 04 80	      .byte.b	23,18,4,$80
+    711  1770				   less_off
+    712  1770		       05 18 04 80	      .byte.b	5,24,4,$80
+    713  1774				   equal_off
+    714  1774		       03 18 04 80	      .byte.b	3,24,4,$80
+    715  1778				   greater_off
+    716  1778		       0e 12 04 80	      .byte.b	14,18,4,$80
+    717  177c
+    718  177c				   quest_off
+    719  177c		       0d 12 04 80	      .byte.b	13,18,4,$80
+    720  1780
+    721  1780				   alph_off		; empty
+    722  1780		       17 12 04 80	      .byte.b	23,18,4,$80
+    723  1784
+    724  1784				   a_off
+    725  1784		       03 00 04 80	      .byte.b	3,0,4,$80
+    726  1788				   b_off
+    727  1788		       05 00 04 80	      .byte.b	5,0,4,$80
+    728  178c				   c_off
+    729  178c		       07 00 04 80	      .byte.b	7,0,4,$80
+    730  1790				   d_off
+    731  1790		       09 00 04 80	      .byte.b	9,0,4,$80
+    732  1794				   e_off
+    733  1794		       0b 00 04 80	      .byte.b	11,0,4,$80
+    734  1798				   f_off
+    735  1798		       0d 00 04 80	      .byte.b	13,0,4,$80
+    736  179c				   g_off
+    737  179c		       0f 00 05 80	      .byte.b	15,0,5,$80
+    738  17a0				   h_off
+    739  17a0		       11 00 04 80	      .byte.b	17,0,4,$80
+    740  17a4				   i_off
+    741  17a4		       13 00 04 80	      .byte.b	19,0,4,$80
+    742  17a8				   j_off
+    743  17a8		       15 00 04 80	      .byte.b	21,0,4,$80
+    744  17ac				   k_off
+    745  17ac		       17 00 04 80	      .byte.b	23,0,4,$80
+    746  17b0				   l_off
+    747  17b0		       19 00 04 80	      .byte.b	25,0,4,$80
+    748  17b4				   m_off
+    749  17b4		       03 06 06 80	      .byte.b	3,6,6,$80
+    750  17b8				   n_off
+    751  17b8		       05 06 05 80	      .byte.b	5,6,5,$80
+    752  17bc				   o_off
+    753  17bc		       07 06 05 80	      .byte.b	7,6,5,$80
+    754  17c0				   p_off
+    755  17c0		       09 06 04 80	      .byte.b	9,6,4,$80
+    756  17c4				   q_off
+    757  17c4		       0b 06 05 80	      .byte.b	11,6,5,$80
+    758  17c8				   r_off
+    759  17c8		       0d 06 04 80	      .byte.b	13,6,4,$80
+    760  17cc				   s_off
+    761  17cc		       0f 06 04 80	      .byte.b	15,6,4,$80
+    762  17d0				   t_off
+    763  17d0		       11 06 04 80	      .byte.b	17,6,4,$80
+    764  17d4				   u_off
+    765  17d4		       13 06 05 80	      .byte.b	19,6,5,$80
+    766  17d8				   v_off
+    767  17d8		       15 06 04 80	      .byte.b	21,6,4,$80
+    768  17dc				   w_off
+    769  17dc		       17 06 06 80	      .byte.b	23,6,6,$80
+    770  17e0				   x_off
+    771  17e0		       19 06 04 80	      .byte.b	25,6,4,$80
+    772  17e4				   y_off
+    773  17e4		       03 0c 04 80	      .byte.b	3,12,4,$80
+    774  17e8				   z_off
+    775  17e8		       05 0c 04 80	      .byte.b	5,12,4,$80
+    776  17ec
+    777  17ec				   undsc_off
+    778  17ec		       0f 12 04 80	      .byte.b	15,18,4,$80
+    779  17f0
+    780  1800		       00 00 00 00*	      align	32
+    781  1800				   menu_text1
+    782  1800		       55 53 45 20*	      .byte.b	"USE JOY "
+    783  1808		       00		      .byte.b	0
+    784  1809				   menu_text1a
+    785  1809		       28		      .byte.b	arrow_left
+    786  180a		       20		      .byte.b	" "
+    787  180b		       29		      .byte.b	arrow_right
+    788  180c		       20 50 41 47*	      .byte.b	" PAGE"
+    789  1811		       00		      .byte.b	0
+    790  1812				   menu_text2
+    791  1812		       25 26		      .byte.b	arrow_up,arrow_down
+    792  1814		       20 45 4e 54*	      .byte.b	" ENTRY"
+    793  181a		       00		      .byte.b	0
+    794  181b				   menu_text3
+    795  181b		       50 55 53 48*	      .byte.b	"PUSH TO START"
+    796  1828		       00		      .byte.b	0
+    797  1829
+    798  1829				   menu_text4
+    799  1829		       50 52 45 53*	      .byte.b	"PRESS RESET TO "
+    800  1838		       00		      .byte.b	0
+    801  1839
+    802  1839				   menu_text4a
+    803  1839		       20 20 20 20*	      .byte.b	"    START GAME"
+    804  1847		       00		      .byte.b	0
+    805  1848
+    806  1848
+    807  1848				   menu_text5
+    808  1848		       54 57 49 43*	      .byte.b	"TWICE RESET IN "
+    809  1857		       00		      .byte.b	0
+    810  1858
+    811  1858				   menu_text5a
+    812  1858		       20 20 20 32*	      .byte.b	"   2 SEC FOR MENU"
+    813  1869		       00		      .byte.b	0
+    814  186a
+    815  186a				   menu_text6
+    816  186a		       42 45 4e 53*	      .byte.b	"BENSON * TRSI"
+    817  1877		       00		      .byte.b	0
+    818  1878
+    819  1878
+    820  1878				   pointer_text
+    821  1878		       23		      .byte.b	arrow_menu
+    822  1879		       00		      .byte.b	0
+    823  187a
+    824  187a				   pointer_clear
+    825  187a		       20		      .byte.b	" "
+    826  187b		       00		      .byte.b	0
+    827  187c
+    828  187c					      IFCONST	DEBUG
+    829  1900		       00 00 00 00*	      align	256
+    830  1900				   cart_text
+    831  1900		       43 48 41 4e*	      .byte.b	"CHANNEL T TRSI 2026 !"
+    832  1915		       00		      .byte.b	0
+    833  1920		       00 00 00 00*	      align	32
+    834  1920		       53 43 48 41*	      .byte.b	"SCHACH"
+    835  1926		       00		      .byte.b	0
+    836  1940		       00 00 00 00*	      align	32
+    837  1940		       50 41 4e 5a*	      .byte.b	"PANZERSCHLACHT"
+    838  194e		       00		      .byte.b	0
+    839  1960		       00 00 00 00*	      align	32
+    840  1960		       54 45 4e 4e*	      .byte.b	"TENNIS * EISHOCKEY"
+    841  1972		       00		      .byte.b	0
+    842  1980		       00 00 00 00*	      align	32
+    843  1980		       31 32 33 20*	      .byte.b	"123 DOE !"
+    844  1989		       00		      .byte.b	0
+    845  19a0		       00 00 00 00*	      align	32
+    846  19a0		       46 55 4c 4c*	      .byte.b	"FULLNAME WITH 21 CHAR"
+    847  19b5		       00		      .byte.b	0
+    848  19c0		       00 00 00 00*	      align	32
+    849  19c0		       18		      .byte.b	24	; we store highest number of pages here (counted from 0, in steps of 8)
+    850  19c1		       00		      .byte.b	0
+    851  19c2
+    852  19e0		       00 00 00 00*	      align	32
+    853  19e0		       44 55 4d 4d*	      .byte.b	"DUMMY-ENTRY"
+    854  19eb		       00		      .byte.b	0
+    855  19ec
+    856  19ec							; next page
+    857  1a00		       00 00 00 00*	      align	32
+    858  1a00		       41 55 54 4f*	      .byte.b	"AUTORENNEN"
+    859  1a0a		       00		      .byte.b	0
+    860  1a20		       00 00 00 00*	      align	32
+    861  1a20		       53 50 41 43*	      .byte.b	"SPACE INVADERS"
+    862  1a2e		       00		      .byte.b	0
+    863  1a40		       00 00 00 00*	      align	32
+    864  1a40		       4b 49 53 54*	      .byte.b	"KISTEN STAPELN"
+    865  1a4e		       00		      .byte.b	0
+    866  1a60		       00 00 00 00*	      align	32
+    867  1a60		       53 50 41 43*	      .byte.b	"SPACE OUTVADERS"
+    868  1a6f		       00		      .byte.b	0
+    869  1a80		       00 00 00 00*	      align	32
+    870  1a80		       5a 55 20 46*	      .byte.b	"ZU FUSS RENNEN"
+    871  1a8e		       00		      .byte.b	0
+    872  1aa0		       00 00 00 00*	      align	32
+    873  1aa0		       42 41 53 49*	      .byte.b	"BASIC PROGRAMMIEREN"
+    874  1ab3		       00		      .byte.b	0
+    875  1ac0		       00 00 00 00*	      align	32
+    876  1ac0		       44 55 4d 4d*	      .byte.b	"DUMMY-ENTRY"
+    877  1acb		       00		      .byte.b	0
+    878  1acc
+    879  1ae0		       00 00 00 00*	      align	32
+    880  1ae0		       44 55 4d 4d*	      .byte.b	"DUMMY-ENTRY"
+    881  1aeb		       00		      .byte.b	0
+    882  1aec
+    883  1aec							; next page  , is empty
+    884  1aec							; next page
+    885  1b00		       00 00 00 00*	      align	32
+    886  1b00		       46 41 48 52*	      .byte.b	"FAHRRADRENNEN"
+    887  1b0d		       00		      .byte.b	0
+    888  1b20		       00 00 00 00*	      align	32
+    889  1b20		       4d 45 47 41*	      .byte.b	"MEGADEMO"
+    890  1b28		       00		      .byte.b	0
+    891  1b40		       00 00 00 00*	      align	32
+    892  1b40		       4b 49 53 54*	      .byte.b	"KISTEN WEGRAEUMEN"
+    893  1b51		       00		      .byte.b	0
+    894  1b60		       00 00 00 00*	      align	32
+    895  1b60		       00		      .byte.b	0
+    896  1b80		       00 00 00 00*	      align	32
+    897  1b80		       00		      .byte.b	0
+    898  1ba0		       00 00 00 00*	      align	32
+    899  1ba0		       00		      .byte.b	0
+    900  1ba1
+    901  1ba1				  -	      ELSE
+    902  1ba1				  -cart_text  =	$2900	; module will store texts here
+    903  1ba1					      ENDIF
+    904  1ba1
+------- FILE Ves.h LEVEL 2 PASS 3
+      0  1ba1					      include	"Ves.h"
+      1  1ba1							; VES.H
+      2  1ba1							; Fairchild Channel F Header
+      3  1ba1							; Version 1.01, 2/NOVEMBER/2004
+      4  1ba1
+      5  1ba1		       00 65	   VERSION_CHANNELF =	101
+      6  1ba1		       00 65	   VERSION_VES =	101
+      7  1ba1
+      8  1ba1							; THIS IS A PRELIMINARY RELEASE OF *THE* "STANDARD" VES.H
+      9  1ba1							; THIS FILE IS EXPLICITLY SUPPORTED AS A DASM-PREFERRED COMPANION FILE
+     10  1ba1							; PLEASE DO *NOT* REDISTRIBUTE THIS FILE!
+     11  1ba1							;
+     12  1ba1							; This file defines hardware registers and memory mapping for the
+     13  1ba1							; Fairchild Channel-F. It is distributed as a companion machine-specific support package
+     14  1ba1							; for the DASM compiler. Updates to this file, DASM, and associated tools are
+     15  1ba1							; available at at http://www.atari2600.org/dasm
+     16  1ba1							;
+     17  1ba1							; Many thanks to the original author(s) of this file, and to everyone who has
+     18  1ba1							; contributed to understanding the Channel-F.	If you take issue with the
+     19  1ba1							; contents, or naming of registers, please write to me (atari2600@taswegian.com)
+     20  1ba1							; with your views.  Please contribute, if you think you can improve this
+     21  1ba1							; file!
+     22  1ba1							;
+     23  1ba1							; Latest Revisions...
+     24  1ba1							; 1.01   2/NOV/2004	Kevin Lipe's version (combined macro/header)
+     25  1ba1							;			renamed to VES.H
+     26  1ba1							;			alternates provided for deprecated equates
+     27  1ba1							;			ALL hardware/BIOS equates now in uppercase and prefixed
+     28  1ba1							; 1.00  31/OCT/2004	- initial release
+     29  1ba1
+     30  1ba1
+     31  1ba1
+     32  1ba1							; Please contribute Channel-F header code to atari2600@taswegian.com
+     33  1ba1
+     34  1ba1
+     35  1ba1
+     36  1ba1							;INCLUDE_DEPRECATED		     ; remove to DISABLE deprecated equates
+     37  1ba1
+     38  1ba1
+     39  1ba1							;-------------------------------------------------------------------------------
+     40  1ba1							; BIOS Calls
+     41  1ba1							;------------------------
+     42  1ba1
+     43  1ba1		       00 d0	   BIOS_CLEAR_SCREEN =	$00d0	; uses r31
+     44  1ba1		       00 8f	   BIOS_DELAY =	$008f
+     45  1ba1		       01 07	   BIOS_PUSH_K =	$0107	; used to allow more subroutine stack space
+     46  1ba1		       01 1e	   BIOS_POP_K =	$011e
+     47  1ba1		       06 79	   BIOS_DRAW_CHARACTER =	$0679
+     48  1ba1
+     49  1ba1							;-------------------------------------------------------------------------------
+     50  1ba1							; Colors
+     51  1ba1
+     52  1ba1		       00 40	   COLOR_RED  =	$40
+     53  1ba1		       00 80	   COLOR_BLUE =	$80
+     54  1ba1		       00 00	   COLOR_GREEN =	$00
+     55  1ba1		       00 c0	   COLOR_BACKGROUND =	$C0
+     56  1ba1
+     57  1ba1							; Alternate (European) spellings...
+     58  1ba1
+     59  1ba1		       00 40	   COLOUR_RES =	COLOR_RED
+     60  1ba1		       00 80	   COLOUR_BLUE =	COLOR_BLUE
+     61  1ba1		       00 00	   COLOUR_GREEN =	COLOR_GREEN
+     62  1ba1		       00 c0	   COLOUR_BACKGROUND =	COLOR_BACKGROUND
+     63  1ba1
+     64  1ba1							;-------------------------------------------------------------------------------
+     65  1ba1							; DEPRECATED equates.
+     66  1ba1							; These present to be compatible with existing equate usage.  
+     67  1ba1							; DO NOT USE THESE IN NEW CODE -- WE WANT TO GET RID OF THEM!
+     68  1ba1
+     69  1ba1				  -	      IFCONST	INCLUDE_DEPRECATED
+     70  1ba1				  -
+     71  1ba1				  -clrscrn    =	BIOS_CLEAR_SCREEN	; DEPRECATED!
+     72  1ba1				  -delay      =	BIOS_DELAY	; DEPRECATED!
+     73  1ba1				  -pushk      =	BIOS_PUSH_K	; DEPRECATED!
+     74  1ba1				  -popk       =	BIOS_POP_K	; DEPRECATED!
+     75  1ba1				  -drawchar   =	BIOS_DRAW_CHARACTER	; DEPRECATED!
+     76  1ba1				  -
+     77  1ba1				  -red	      =	COLOR_RED	; DEPRECATED!
+     78  1ba1				  -blue       =	COLOR_BLUE	; DEPRECATED
+     79  1ba1				  -green      =	COLOR_GREEN	; DEPRECATED
+     80  1ba1				  -bkg	      =	COLOR_BACKGROUND	; DEPRECATED
+     81  1ba1				  -
+     82  1ba1					      ENDIF
+     83  1ba1
+     84  1ba1							;------------------------
+     85  1ba1							; Schach RAM
+     86  1ba1							;------------------------
+     87  1ba1		       28 00	   ram	      =	$2800	;location of RAM available in Schach cartridge
+     88  1ba1
+     89  1ba1							;===================================================================
+     90  1ba1							; M A C R O S
+     91  1ba1							;===================================================================
+     92  1ba1
+     93  1ba1							;-------------------------
+     94  1ba1							; CARTRIDGE_START
+     95  1ba1							; Original Author: Sean Riddle
+     96  1ba1							; Inserts the $55 that signals a valid Channel F cartridge and an
+     97  1ba1							; unused byte, which places the VES at the cartridge entry point, $802.
+     98  1ba1
+     99  1ba1					      MAC	cartridge_start
+    100  1ba1					      .byte	$55, $00	; valid cart indicator, unused byte
+    101  1ba1					      ENDM
+    102  1ba1
+    103  1ba1							;-------------------------
+    104  1ba1							; CARTRIDGE_INIT
+    105  1ba1							; Original Author: Sean Riddle
+    106  1ba1							; Initalizes the hardware and clears the complement flag.
+    107  1ba1
+    108  1ba1					      MAC	cartridge_init
+    109  1ba1							; initalize the hardware
+    110  1ba1					      lis	0
+    111  1ba1					      outs	1
+    112  1ba1					      outs	4
+    113  1ba1					      outs	5
+    114  1ba1					      outs	0
+    115  1ba1
+    116  1ba1							; clear the complement flag (r32)
+    117  1ba1					      lisu	4
+    118  1ba1					      lisl	0
+    119  1ba1					      lr	S, A
+    120  1ba1					      ENDM
+    121  1ba1
+    122  1ba1							;-------------------------
+    123  1ba1							; PROMPTS_NO_T
+    124  1ba1							; Original Author: Sean Riddle
+    125  1ba1							; This code functions the same as the "prompts" section of the BIOS,
+    126  1ba1							; but this code doesn't have a "T?" prompt, so it's useful in games that
+    127  1ba1							; don't have time limits or settings.
+    128  1ba1
+    129  1ba1					      MAC	prompts_not
+    130  1ba1				   prompts    SUBROUTINE
+    131  1ba1					      LR	K,P	; 
+    132  1ba1					      PI	pushk	; 
+    133  1ba1				   .prompts2  LI	$85	; red 5 (S)
+    134  1ba1					      LR	$0,A	; 
+    135  1ba1					      PI	prompt	; 
+    136  1ba1					      LR	A,$4	; 
+    137  1ba1					      CI	$08	; is it button 4, Start?
+    138  1ba1					      BF	$4,.notbut4	; no, check others
+    139  1ba1				   .notbut2
+    140  1ba1					      PI	popk	; yes, return
+    141  1ba1					      PK		; 
+    142  1ba1
+    143  1ba1				   .notbut4   CI	$02	; is it button 2, Mode?
+    144  1ba1					      BF	$4,.notbut2	; 
+    145  1ba1					      LI	$8e	; red M
+    146  1ba1					      LR	$0,A	; 
+    147  1ba1					      PI	prompt	; 
+    148  1ba1					      LISU	3	; 
+    149  1ba1					      LISL	6	; 
+    150  1ba1					      LR	A,(IS)	; 
+    151  1ba1					      as	4	;add the mode to the game #
+    152  1ba1					      LR	(IS),A	; 
+    153  1ba1					      BF	$0,.prompts2	; 
+    154  1ba1					      ENDM
+    155  1ba1
+    156  1ba1							;-------------------------
+    157  1ba1							; SETISAR
+    158  1ba1							; Original Author: Blackbird
+    159  1ba1							; Sets the ISAR to a register number, using lisu and lisl
+    160  1ba1
+    161  1ba1					      MAC	setisar
+    162  1ba1					      lisu	[[{1}] >> 3]
+    163  1ba1					      lisl	[[{1}] & %111]
+    164  1ba1					      ENDM
+    165  1ba1							;-------------------------------------------------------------------------------
+    166  1ba1							; The following required for back-compatibility with code which does not use
+    167  1ba1							; segments.
+    168  1ba1
+    169  1ba1					      SEG
+    170  1ba1
+    171  1ba1							; EOF
+------- FILE a_menu.asm
+------- FILE save_jsr.inc LEVEL 2 PASS 3
+      0  1ba1					      include	"save_jsr.inc"
+      1  1ba1
+      2  1ba1							;USE_MEM_STACK = 1    ; uncomment this to use Stck in memory, instead of ISAR
+      3  1ba1
+      4  1ba1					      MAC	jsr
+      5  1ba1					      di
+      6  1ba1					      pi	{1}
+      7  1ba1					      ei
+      8  1ba1					      ENDM
+      9  1ba1
+     10  1ba1				  -	      IFCONST	USE_MEM_STACK
+     30  1ba1				  -	      ENDM
+     31  1ba1				  -
+     53  1ba1				  -	      ENDM
+     54  1ba1				  -
+     55  1ba1					      ELSE
+     56  1ba1					      MAC	subfunc_no_ei
+     57  1ba1					      lr	k,pc1
+     58  1ba1					      lr	a,ku
+     59  1ba1					      lr	d,a	; (ISAR--) = a
+     60  1ba1					      lr	a,kl
+     61  1ba1					      lr	d,a	; (ISAR--) = a
+     62  1ba1					      ENDM
+     63  1ba1
+     64  1ba1					      MAC	subfunc
+     65  1ba1					      SUBFUNC_NO_EI
+     66  1ba1					      ei
+     67  1ba1					      ENDM
+     68  1ba1
+     69  1ba1					      MAC	rts
+     70  1ba1					      di
+     71  1ba1					      lr	a,i	; only ISAR++
+     72  1ba1					      lr	a,i	; a = (ISAR++)
+     73  1ba1					      lr	kl,a
+     74  1ba1					      lr	a,s	; a = (ISAR)
+     75  1ba1					      lr	ku,a
+     76  1ba1					      lr	pc1,k
+     77  1ba1					      pop
+     78  1ba1					      ENDM
+     79  1ba1					      ENDIF
+     80  1ba1
+     81  1ba1
+     82  1ba1
+     83  1ba1					      MAC	init_isar
+     84  1ba1					      SETISAR	$3f	;init stack
+     85  1ba1					      li	$3a
+     86  1ba1					      lr	PORT_5_COPY,a
+     87  1ba1					      ENDM
+------- FILE a_menu.asm
+------- FILE mem.inc LEVEL 2 PASS 3
+      0  1ba1					      include	"mem.inc"
+      1  1ba1							; --------------------------------------------------------------------------------
+      2  1ba1							; Memory definitions
+      3  1ba1							; --------------------------------------------------------------------------------
+      4  1ba1
+      5  1ba1
+      6  1ba1		       28 00	   music_timer =	$2800
+      7  1ba1		       28 01	   music_counter =	$2801	; used in IRQ routine
+      8  1ba1		       28 02	   music_note =	$2802	; pointer to musicdata , used in IRQ routine
+      9  1ba1
+     10  1ba1		       28 04	   music_pattern =	$2804	;
+     11  1ba1
+     12  1ba1		       28 06	   repeat     =	$2806	; used in bareffect and mainloop
+     13  1ba1		       28 07	   move1      =	$2807	; used in halloween + invaders
+     14  1ba1		       28 08	   move2      =	$2808	; used in halloween + invaders
+     15  1ba1		       28 09	   move3      =	$2809	; used in invaders
+     16  1ba1
+     17  1ba1		       00 08	   PORT_5_COPY =	8	;register 8
+     18  1ba1
+     19  1ba1
+------- FILE a_menu.asm
+------- FILE plot.inc LEVEL 2 PASS 3
+      0  1ba1					      include	"plot.inc"
+      1  1ba1							;---------------;
+      2  1ba1							; Plot Function ;
+      3  1ba1							;---------------;
+      4  1ba1
+      5  1ba1							; plot out a single point on the screen
+      6  1ba1							; uses three registers as "arguments"
+      7  1ba1							; r1 = color
+      8  1ba1							; r2 = x (to screen) (0-127)
+      9  1ba1							; r3 = y (to screen) (0-63)
+     10  1ba1							; Including parts outside the screen
+     11  1ba1							;------------------------
+     12  1ba1							; Valid colors
+     13  1ba1							;------------------------
+     14  1ba1							; green	= $00 (%00000000)
+     15  1ba1							; red	= $40 (%01000000)
+     16  1ba1							; blue	= $80 (%10000000)
+     17  1ba1							; bkg	= $C0 (%11000000)
+     18  1ba1							;------------------------
+     19  1ba1
+     20  1ba1
+     21  1ba1					      MAC	plot_fast
+     22  1ba1							; set the color using r1
+     23  1ba1					      lr	A, {1}
+     24  1ba1					      outs	1	; Color is set by bit 6 and 7 only
+     25  1ba1
+     26  1ba1							; set the column using r2
+     27  1ba1					      lis	4
+     28  1ba1					      as	{2}	; adjust the x coordinate
+     29  1ba1					      com
+     30  1ba1					      outs	4	; place inverted coordinate for x on port 4 (bit 7 not used)
+     31  1ba1
+     32  1ba1							; set the row using r3
+     33  1ba1					      lis	4
+     34  1ba1					      as	{3}	; adjust the y coordinate
+     35  1ba1					      com
+     36  1ba1					      outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound)
+     37  1ba1
+     38  1ba1							; transfer data to the screen memory by toggling ARM
+     39  1ba1					      lis	6
+     40  1ba1					      sl	4
+     41  1ba1					      outs	0	; %01100000, no controller inputs, set b5 ARM to 1
+     42  1ba1					      sl	1
+     43  1ba1					      outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1
+     44  1ba1
+     45  1ba1					      ENDM		; {1}=color, {2}=x, {3}=y
+     46  1ba1
+     47  1ba1					      MAC	plot_fast_save
+     48  1ba1							; set the color using r1
+     49  1ba1					      lr	A, {1}
+     50  1ba1					      outs	1	; Color is set by bit 6 and 7 only
+     51  1ba1
+     52  1ba1							; set the column using r2
+     53  1ba1					      lis	4
+     54  1ba1					      as	{2}	; adjust the x coordinate
+     55  1ba1					      com
+     56  1ba1					      outs	4	; place inverted coordinate for x on port 4 (bit 7 not used)
+     57  1ba1
+     58  1ba1					      di
+     59  1ba1					      lr	a,{4}
+     60  1ba1					      ni	$c0
+     61  1ba1					      lr	{4},a
+     62  1ba1							; set the row using r3
+     63  1ba1					      lis	4
+     64  1ba1					      as	{3}	; adjust the y coordinate
+     65  1ba1					      com
+     66  1ba1					      ni	$3f	; remove sound higher-bits
+     67  1ba1					      xs	{4}	; put into shadow register
+     68  1ba1					      lr	{4},a
+     69  1ba1					      outs	5	; place inverted coordinate for y on port 5 (bit 6, 7 not used, those are for sound)
+     70  1ba1					      ei
+     71  1ba1
+     72  1ba1							; transfer data to the screen memory by toggling ARM
+     73  1ba1					      lis	6
+     74  1ba1					      sl	4
+     75  1ba1					      outs	0	; %01100000, no controller inputs, set b5 ARM to 1
+     76  1ba1					      sl	1
+     77  1ba1					      outs	0	; %11000000, no controller inputs, b5 ARM = 0, b7 (N/C) is set to 1
+     78  1ba1
+     79  1ba1					      ENDM		; {1}=color, {2}=x, {3}=y {4}=shadow holds Soundbits
+     80  1ba1
+     81  1ba1					      MAC	plotwait
+     82  1ba1					      lis	6	; Small delay
+     83  1ba1				   .Delayplotwait
+     84  1ba1					      ai	$ff
+     85  1ba1					      bnz	.Delayplotwait	; loop if not 0 (small delay)
+     86  1ba1					      ENDM
+     87  1ba1					      MAC	plotwait_short
+     88  1ba1					      lis	1	; Small delay
+     89  1ba1				   .Delayplotwait2
+     90  1ba1					      ai	$ff
+     91  1ba1					      bnz	.Delayplotwait2	; loop if not 0 (small delay)
+     92  1ba1					      ENDM
+     93  1ba1
+     94  1ba1					      MAC	set_color
+     95  1ba1							; (R1,R3)
+     96  1ba1							; Awaits inverted palette in R1.
+     97  1ba1							; $c0 = B/W
+     98  1ba1							; $40 = Gray
+     99  1ba1							; $80 = Light Blue
+    100  1ba1							; $00 = Light green
+    101  1ba1
+    102  1ba1							; R7 trashed !
+    103  1ba1
+    104  1ba1							; and Row in R3
+    105  1ba1
+    106  1ba1					      li	$7a	; Load 122 as X Position in R2
+    107  1ba1					      lr	R2,A
+    108  1ba1					      lr	R7,a
+    109  1ba1					      lr	a,R1
+    110  1ba1					      ci	$80
+    111  1ba1					      bnz	.no_change_order
+    112  1ba1							;change order to set color, so BW race condition
+    113  1ba1					      li	$40
+    114  1ba1					      lr	R1,a
+    115  1ba1					      ds	R2
+    116  1ba1					      jmp	.change_order
+    117  1ba1				   .no_change_order
+    118  1ba1					      ds	R7
+    119  1ba1				   .change_order
+    120  1ba1					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+    121  1ba1					      plotwait
+    122  1ba1					      lr	a,R1	; Load color from R1 to A
+    123  1ba1					      sl	1	; Shift left 1 bits
+    124  1ba1					      lr	R1,a
+    125  1ba1					      plot_fast_save	R1,R7,R3,PORT_5_COPY
+    126  1ba1					      plotwait
+    127  1ba1					      ENDM
+    128  1ba1
+    129  1ba1
+    130  1ba1							; Awaits pointer to inverted palette in DC0
+    131  1ba1				   set_palette
+    132  1ba1
+      0  1ba1					      SUBFUNC
+      0  1ba1					      SUBFUNC_NO_EI
+      1  1ba1		       08		      lr	k,pc1
+      2  1ba2		       00		      lr	a,ku
+      3  1ba3		       5e		      lr	d,a
+      4  1ba4		       01		      lr	a,kl
+      5  1ba5		       5e		      lr	d,a
+      2  1ba6		       1b		      ei
+    134  1ba7
+    135  1ba7		       70		      clr		; start at row 0
+    136  1ba8		       53		      lr	R3,A
+    137  1ba9		       20 01		      li	1	; for incrementing
+    138  1bab		       50		      lr	R0,a
+    139  1bac
+    140  1bac				   .next_pal_row
+    141  1bac							; set the color using r1
+    142  1bac		       16		      lm
+    143  1bad		       51		      lr	R1,a	; store it in r1
+      0  1bae					      set_color
+      1  1bae
+      2  1bae
+      3  1bae
+      4  1bae
+      5  1bae
+      6  1bae
+      7  1bae
+      8  1bae
+      9  1bae
+     10  1bae
+     11  1bae
+     12  1bae		       20 7a		      li	$7a
+     13  1bb0		       52		      lr	R2,A
+     14  1bb1		       57		      lr	R7,a
+     15  1bb2		       41		      lr	a,R1
+     16  1bb3		       25 80		      ci	$80
+     17  1bb5		       94 08		      bnz	.no_change_order
+     18  1bb7
+     19  1bb7		       20 40		      li	$40
+     20  1bb9		       51		      lr	R1,a
+     21  1bba		       32		      ds	R2
+     22  1bbb		       29 1b bf 	      jmp	.change_order
+     23  1bbe				   .no_change_order
+     24  1bbe		       37		      ds	R7
+     25  1bbf				   .change_order
+      0  1bbf					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+      1  1bbf
+      2  1bbf		       41		      lr	A, R1
+      3  1bc0		       b1		      outs	1
+      4  1bc1
+      5  1bc1
+      6  1bc1		       74		      lis	4
+      7  1bc2		       c2		      as	R2
+      8  1bc3		       18		      com
+      9  1bc4		       b4		      outs	4
+     10  1bc5
+     11  1bc5		       1a		      di
+     12  1bc6		       48		      lr	a,PORT_5_COPY
+     13  1bc7		       21 c0		      ni	$c0
+     14  1bc9		       58		      lr	PORT_5_COPY,a
+     15  1bca
+     16  1bca		       74		      lis	4
+     17  1bcb		       c3		      as	R3
+     18  1bcc		       18		      com
+     19  1bcd		       21 3f		      ni	$3f
+     20  1bcf		       e8		      xs	PORT_5_COPY
+     21  1bd0		       58		      lr	PORT_5_COPY,a
+     22  1bd1		       b5		      outs	5
+     23  1bd2		       1b		      ei
+     24  1bd3
+     25  1bd3
+     26  1bd3		       76		      lis	6
+     27  1bd4		       15		      sl	4
+     28  1bd5		       b0		      outs	0
+     29  1bd6		       13		      sl	1
+     30  1bd7		       b0		      outs	0
+     31  1bd8
+      0  1bd8					      plotwait
+      1  1bd8		       76		      lis	6
+      2  1bd9				   .Delayplotwait
+      3  1bd9		       24 ff		      ai	$ff
+      4  1bdb		       94 fd		      bnz	.Delayplotwait
+     28  1bdd		       41		      lr	a,R1
+     29  1bde		       13		      sl	1
+     30  1bdf		       51		      lr	R1,a
+      0  1be0					      plot_fast_save	R1,R7,R3,PORT_5_COPY
+      1  1be0
+      2  1be0		       41		      lr	A, R1
+      3  1be1		       b1		      outs	1
+      4  1be2
+      5  1be2
+      6  1be2		       74		      lis	4
+      7  1be3		       c7		      as	R7
+      8  1be4		       18		      com
+      9  1be5		       b4		      outs	4
+     10  1be6
+     11  1be6		       1a		      di
+     12  1be7		       48		      lr	a,PORT_5_COPY
+     13  1be8		       21 c0		      ni	$c0
+     14  1bea		       58		      lr	PORT_5_COPY,a
+     15  1beb
+     16  1beb		       74		      lis	4
+     17  1bec		       c3		      as	R3
+     18  1bed		       18		      com
+     19  1bee		       21 3f		      ni	$3f
+     20  1bf0		       e8		      xs	PORT_5_COPY
+     21  1bf1		       58		      lr	PORT_5_COPY,a
+     22  1bf2		       b5		      outs	5
+     23  1bf3		       1b		      ei
+     24  1bf4
+     25  1bf4
+     26  1bf4		       76		      lis	6
+     27  1bf5		       15		      sl	4
+     28  1bf6		       b0		      outs	0
+     29  1bf7		       13		      sl	1
+     30  1bf8		       b0		      outs	0
+     31  1bf9
+      0  1bf9					      plotwait
+      1  1bf9		       76		      lis	6
+      2  1bfa				   .Delayplotwait
+      3  1bfa		       24 ff		      ai	$ff
+      4  1bfc		       94 fd		      bnz	.Delayplotwait
+    145  1bfe							; add 1 to row
+    146  1bfe		       43		      lr	a,R3
+    147  1bff		       c0		      as	0
+    148  1c00		       53		      lr	R3,a
+    149  1c01		       25 3a		      ci	58
+    150  1c03		       94 a8		      bnz	.next_pal_row
+    151  1c05
+      0  1c05					      RTS
+      1  1c05		       1a		      di
+      2  1c06		       4d		      lr	a,i
+      3  1c07		       4d		      lr	a,i
+      4  1c08		       05		      lr	kl,a
+      5  1c09		       4c		      lr	a,s
+      6  1c0a		       04		      lr	ku,a
+      7  1c0b		       09		      lr	pc1,k
+      8  1c0c		       1c		      pop
+    153  1c0d
+    154  1c0d
+    155  1c0d				   plot_fast_for_paint_picture
+      0  1c0d					      SUBFUNC
+      0  1c0d					      SUBFUNC_NO_EI
+      1  1c0d		       08		      lr	k,pc1
+      2  1c0e		       00		      lr	a,ku
+      3  1c0f		       5e		      lr	d,a
+      4  1c10		       01		      lr	a,kl
+      5  1c11		       5e		      lr	d,a
+      2  1c12		       1b		      ei
+      0  1c13					      plot_fast_save	1,2,3,PORT_5_COPY
+      1  1c13
+      2  1c13		       41		      lr	A, 1
+      3  1c14		       b1		      outs	1
+      4  1c15
+      5  1c15
+      6  1c15		       74		      lis	4
+      7  1c16		       c2		      as	2
+      8  1c17		       18		      com
+      9  1c18		       b4		      outs	4
+     10  1c19
+     11  1c19		       1a		      di
+     12  1c1a		       48		      lr	a,PORT_5_COPY
+     13  1c1b		       21 c0		      ni	$c0
+     14  1c1d		       58		      lr	PORT_5_COPY,a
+     15  1c1e
+     16  1c1e		       74		      lis	4
+     17  1c1f		       c3		      as	3
+     18  1c20		       18		      com
+     19  1c21		       21 3f		      ni	$3f
+     20  1c23		       e8		      xs	PORT_5_COPY
+     21  1c24		       58		      lr	PORT_5_COPY,a
+     22  1c25		       b5		      outs	5
+     23  1c26		       1b		      ei
+     24  1c27
+     25  1c27
+     26  1c27		       76		      lis	6
+     27  1c28		       15		      sl	4
+     28  1c29		       b0		      outs	0
+     29  1c2a		       13		      sl	1
+     30  1c2b		       b0		      outs	0
+     31  1c2c
+      0  1c2c					      RTS
+      1  1c2c		       1a		      di
+      2  1c2d		       4d		      lr	a,i
+      3  1c2e		       4d		      lr	a,i
+      4  1c2f		       05		      lr	kl,a
+      5  1c30		       4c		      lr	a,s
+      6  1c31		       04		      lr	ku,a
+      7  1c32		       09		      lr	pc1,k
+      8  1c33		       1c		      pop
+    159  1c34
+    160  1c34							; takes a pointer to the picture in DC0 and starting coloumn in R7 and starting row in R3
+    161  1c34				   paint_picture_clip
+      0  1c34					      SUBFUNC
+      0  1c34					      SUBFUNC_NO_EI
+      1  1c34		       08		      lr	k,pc1
+      2  1c35		       00		      lr	a,ku
+      3  1c36		       5e		      lr	d,a
+      4  1c37		       01		      lr	a,kl
+      5  1c38		       5e		      lr	d,a
+      2  1c39		       1b		      ei
+    163  1c3a		       29 1c 46 	      jmp	paint_picture_in
+    164  1c3d
+    165  1c3d
+    166  1c3d							; takes a pointer to the picture in DC0 and starts at 0,0
+    167  1c3d
+    168  1c3d				   paint_picture
+      0  1c3d					      SUBFUNC
+      0  1c3d					      SUBFUNC_NO_EI
+      1  1c3d		       08		      lr	k,pc1
+      2  1c3e		       00		      lr	a,ku
+      3  1c3f		       5e		      lr	d,a
+      4  1c40		       01		      lr	a,kl
+      5  1c41		       5e		      lr	d,a
+      2  1c42		       1b		      ei
+    170  1c43		       70		      clr		;start y +x coordinate
+    171  1c44		       53		      lr	R3,a
+    172  1c45		       57		      lr	R7,a
+    173  1c46
+    174  1c46				   paint_picture_in
+    175  1c46		       16		      lm
+    176  1c47		       54		      lr	R4,a
+    177  1c48		       16		      lm
+    178  1c49		       55		      lr	R5,a
+    179  1c4a
+    180  1c4a				   big_loop
+    181  1c4a							;set the palette
+    182  1c4a		       20 79		      li	121
+    183  1c4c		       52		      lr	2,a
+    184  1c4d		       16		      lm
+    185  1c4e		       51		      lr	R1,a
+    186  1c4f		       56		      lr	R6,a
+      0  1c50					      JSR	plot_fast_for_paint_picture
+      1  1c50		       1a		      di
+      2  1c51		       28 1c 0d 	      pi	plot_fast_for_paint_picture
+      3  1c54		       1b		      ei
+    188  1c55		       46		      lr	a,R6
+    189  1c56							;sl 1
+    190  1c56		       13		      sl	1
+    191  1c57		       51		      lr	R1,a
+    192  1c58		       20 7a		      li	122
+    193  1c5a		       52		      lr	R2,a
+      0  1c5b					      JSR	plot_fast_for_paint_picture
+      1  1c5b		       1a		      di
+      2  1c5c		       28 1c 0d 	      pi	plot_fast_for_paint_picture
+      3  1c5f		       1b		      ei
+    195  1c60
+    196  1c60							;send the data
+    197  1c60		       44		      lr	a,R4
+    198  1c61		       56		      lr	R6,a
+    199  1c62		       47		      lr	a,R7	;start x coordinate
+    200  1c63		       52		      lr	R2,a
+    201  1c64				   little_loop
+    202  1c64		       16		      lm
+    203  1c65		       51		      lr	R1,a
+    204  1c66
+      0  1c66					      JSR	plot_fast_for_paint_picture
+      1  1c66		       1a		      di
+      2  1c67		       28 1c 0d 	      pi	plot_fast_for_paint_picture
+      3  1c6a		       1b		      ei
+    206  1c6b
+    207  1c6b
+    208  1c6b		       42		      lr	a,R2
+    209  1c6c		       24 01		      ai	1
+    210  1c6e		       52		      lr	R2,a
+    211  1c6f		       46		      lr	a,R6
+    212  1c70		       24 ff		      ai	$ff
+    213  1c72		       56		      lr	R6,a
+    214  1c73		       84 3a		      bz	little_loop_end
+    215  1c75
+    216  1c75		       41		      lr	a,R1
+    217  1c76		       13		      sl	1
+    218  1c77		       13		      sl	1
+    219  1c78		       51		      lr	R1,a
+    220  1c79
+      0  1c79					      JSR	plot_fast_for_paint_picture
+      1  1c79		       1a		      di
+      2  1c7a		       28 1c 0d 	      pi	plot_fast_for_paint_picture
+      3  1c7d		       1b		      ei
+    222  1c7e
+    223  1c7e		       42		      lr	a,R2
+    224  1c7f		       24 01		      ai	1
+    225  1c81		       52		      lr	R2,a
+    226  1c82		       46		      lr	a,R6
+    227  1c83		       24 ff		      ai	$ff
+    228  1c85		       56		      lr	R6,a
+    229  1c86		       84 27		      bz	little_loop_end
+    230  1c88
+    231  1c88		       41		      lr	a,R1
+    232  1c89		       13		      sl	1
+    233  1c8a		       13		      sl	1
+    234  1c8b		       51		      lr	R1,a
+    235  1c8c
+      0  1c8c					      JSR	plot_fast_for_paint_picture
+      1  1c8c		       1a		      di
+      2  1c8d		       28 1c 0d 	      pi	plot_fast_for_paint_picture
+      3  1c90		       1b		      ei
+    237  1c91
+    238  1c91		       42		      lr	a,R2
+    239  1c92		       24 01		      ai	1
+    240  1c94		       52		      lr	R2,a
+    241  1c95		       46		      lr	a,R6
+    242  1c96		       24 ff		      ai	$ff
+    243  1c98		       56		      lr	R6,a
+    244  1c99		       84 14		      bz	little_loop_end
+    245  1c9b
+    246  1c9b		       41		      lr	a,R1
+    247  1c9c		       13		      sl	1
+    248  1c9d		       13		      sl	1
+    249  1c9e		       51		      lr	R1,a
+    250  1c9f
+      0  1c9f					      JSR	plot_fast_for_paint_picture
+      1  1c9f		       1a		      di
+      2  1ca0		       28 1c 0d 	      pi	plot_fast_for_paint_picture
+      3  1ca3		       1b		      ei
+    252  1ca4
+    253  1ca4		       42		      lr	a,R2
+    254  1ca5		       24 01		      ai	1
+    255  1ca7		       52		      lr	R2,a
+    256  1ca8		       46		      lr	a,R6
+    257  1ca9		       24 ff		      ai	$ff
+    258  1cab		       56		      lr	R6,a
+    259  1cac		       94 b7		      bnz	little_loop
+    260  1cae				   little_loop_end
+    261  1cae		       43		      lr	a,R3
+    262  1caf		       24 01		      ai	1
+    263  1cb1		       53		      lr	R3,a
+    264  1cb2
+    265  1cb2		       45		      lr	a,R5
+    266  1cb3		       24 ff		      ai	$ff
+    267  1cb5		       55		      lr	R5,a
+    268  1cb6		       94 93		      bnz	big_loop
+      0  1cb8					      RTS
+      1  1cb8		       1a		      di
+      2  1cb9		       4d		      lr	a,i
+      3  1cba		       4d		      lr	a,i
+      4  1cbb		       05		      lr	kl,a
+      5  1cbc		       4c		      lr	a,s
+      6  1cbd		       04		      lr	ku,a
+      7  1cbe		       09		      lr	pc1,k
+      8  1cbf		       1c		      pop
+------- FILE a_menu.asm
+------- FILE helper.inc LEVEL 2 PASS 3
+      0  1cc0					      include	"helper.inc"
+      1  1cc0				   wait_for_interrupt
+      0  1cc0					      SUBFUNC
+      0  1cc0					      SUBFUNC_NO_EI
+      1  1cc0		       08		      lr	k,pc1
+      2  1cc1		       00		      lr	a,ku
+      3  1cc2		       5e		      lr	d,a
+      4  1cc3		       01		      lr	a,kl
+      5  1cc4		       5e		      lr	d,a
+      2  1cc5		       1b		      ei
+      3  1cc6		       02		      lr	a,qu
+      4  1cc7		       04		      lr	ku,a
+      5  1cc8		       03		      lr	a,ql
+      6  1cc9		       05		      lr	kl,a
+      7  1cca		       0e		      lr	q,dc
+      8  1ccb				   wait_for_interrupt_again
+      9  1ccb		       20 28		      li	$28
+     10  1ccd		       04		      lr	ku,a
+     11  1cce		       09		      lr	pc1,k
+     12  1ccf				   wait_for_interrupt_loop
+     13  1ccf		       08		      lr	k,pc1
+     14  1cd0		       00		      lr	a,ku
+     15  1cd1		       25 28		      ci	$28
+     16  1cd3		       84 fb		      bz	wait_for_interrupt_loop
+     17  1cd5		       2a 28 00 	      dci	music_timer
+     18  1cd8		       16		      lm
+     19  1cd9		       21 03		      ni	$3
+     20  1cdb		       94 ef		      bnz	wait_for_interrupt_again
+     21  1cdd		       0f		      lr	dc,q
+     22  1cde
+     23  1cde		       00		      lr	a,ku
+     24  1cdf		       06		      lr	qu,a
+     25  1ce0		       01		      lr	a,kl
+     26  1ce1		       07		      lr	ql,a
+      0  1ce2					      RTS
+      1  1ce2		       1a		      di
+      2  1ce3		       4d		      lr	a,i
+      3  1ce4		       4d		      lr	a,i
+      4  1ce5		       05		      lr	kl,a
+      5  1ce6		       4c		      lr	a,s
+      6  1ce7		       04		      lr	ku,a
+      7  1ce8		       09		      lr	pc1,k
+      8  1ce9		       1c		      pop
+     28  1cea
+     29  1cea				   save_clear_screen
+     30  1cea							;in r0 color
+     31  1cea							;in r1 palette
+     32  1cea
+      0  1cea					      SUBFUNC
+      0  1cea					      SUBFUNC_NO_EI
+      1  1cea		       08		      lr	k,pc1
+      2  1ceb		       00		      lr	a,ku
+      3  1cec		       5e		      lr	d,a
+      4  1ced		       01		      lr	a,kl
+      5  1cee		       5e		      lr	d,a
+      2  1cef		       1b		      ei
+     34  1cf0		       70		      clr
+     35  1cf1		       53		      lr	R3,a
+     36  1cf2				   save_clear_screen_line_loop
+     37  1cf2		       70		      clr
+     38  1cf3		       52		      lr	R2,a
+     39  1cf4				   save_clear_screen_loop
+      0  1cf4					      plot_fast_save	R0,R2,R3,PORT_5_COPY
+      1  1cf4
+      2  1cf4		       40		      lr	A, R0
+      3  1cf5		       b1		      outs	1
+      4  1cf6
+      5  1cf6
+      6  1cf6		       74		      lis	4
+      7  1cf7		       c2		      as	R2
+      8  1cf8		       18		      com
+      9  1cf9		       b4		      outs	4
+     10  1cfa
+     11  1cfa		       1a		      di
+     12  1cfb		       48		      lr	a,PORT_5_COPY
+     13  1cfc		       21 c0		      ni	$c0
+     14  1cfe		       58		      lr	PORT_5_COPY,a
+     15  1cff
+     16  1cff		       74		      lis	4
+     17  1d00		       c3		      as	R3
+     18  1d01		       18		      com
+     19  1d02		       21 3f		      ni	$3f
+     20  1d04		       e8		      xs	PORT_5_COPY
+     21  1d05		       58		      lr	PORT_5_COPY,a
+     22  1d06		       b5		      outs	5
+     23  1d07		       1b		      ei
+     24  1d08
+     25  1d08
+     26  1d08		       76		      lis	6
+     27  1d09		       15		      sl	4
+     28  1d0a		       b0		      outs	0
+     29  1d0b		       13		      sl	1
+     30  1d0c		       b0		      outs	0
+     31  1d0d
+      0  1d0d					      plotwait
+      1  1d0d		       76		      lis	6
+      2  1d0e				   .Delayplotwait
+      3  1d0e		       24 ff		      ai	$ff
+      4  1d10		       94 fd		      bnz	.Delayplotwait
+     42  1d12		       42		      lr	a,R2
+     43  1d13		       1f		      inc
+     44  1d14		       52		      lr	R2,a
+     45  1d15		       25 68		      ci	104
+     46  1d17		       94 dc		      bnz	save_clear_screen_loop
+     47  1d19		       20 7a		      li	$7a
+     48  1d1b		       52		      lr	R2,a
+      0  1d1c					      plot_fast_save	R1,R2,R3,PORT_5_COPY
+      1  1d1c
+      2  1d1c		       41		      lr	A, R1
+      3  1d1d		       b1		      outs	1
+      4  1d1e
+      5  1d1e
+      6  1d1e		       74		      lis	4
+      7  1d1f		       c2		      as	R2
+      8  1d20		       18		      com
+      9  1d21		       b4		      outs	4
+     10  1d22
+     11  1d22		       1a		      di
+     12  1d23		       48		      lr	a,PORT_5_COPY
+     13  1d24		       21 c0		      ni	$c0
+     14  1d26		       58		      lr	PORT_5_COPY,a
+     15  1d27
+     16  1d27		       74		      lis	4
+     17  1d28		       c3		      as	R3
+     18  1d29		       18		      com
+     19  1d2a		       21 3f		      ni	$3f
+     20  1d2c		       e8		      xs	PORT_5_COPY
+     21  1d2d		       58		      lr	PORT_5_COPY,a
+     22  1d2e		       b5		      outs	5
+     23  1d2f		       1b		      ei
+     24  1d30
+     25  1d30
+     26  1d30		       76		      lis	6
+     27  1d31		       15		      sl	4
+     28  1d32		       b0		      outs	0
+     29  1d33		       13		      sl	1
+     30  1d34		       b0		      outs	0
+     31  1d35
+      0  1d35					      plotwait
+      1  1d35		       76		      lis	6
+      2  1d36				   .Delayplotwait
+      3  1d36		       24 ff		      ai	$ff
+      4  1d38		       94 fd		      bnz	.Delayplotwait
+     51  1d3a		       32		      ds	2
+     52  1d3b		       41		      lr	a,R1
+     53  1d3c		       13		      sl	1
+     54  1d3d		       54		      lr	R4,a
+      0  1d3e					      plot_fast_save	R4,R2,R3,PORT_5_COPY
+      1  1d3e
+      2  1d3e		       44		      lr	A, R4
+      3  1d3f		       b1		      outs	1
+      4  1d40
+      5  1d40
+      6  1d40		       74		      lis	4
+      7  1d41		       c2		      as	R2
+      8  1d42		       18		      com
+      9  1d43		       b4		      outs	4
+     10  1d44
+     11  1d44		       1a		      di
+     12  1d45		       48		      lr	a,PORT_5_COPY
+     13  1d46		       21 c0		      ni	$c0
+     14  1d48		       58		      lr	PORT_5_COPY,a
+     15  1d49
+     16  1d49		       74		      lis	4
+     17  1d4a		       c3		      as	R3
+     18  1d4b		       18		      com
+     19  1d4c		       21 3f		      ni	$3f
+     20  1d4e		       e8		      xs	PORT_5_COPY
+     21  1d4f		       58		      lr	PORT_5_COPY,a
+     22  1d50		       b5		      outs	5
+     23  1d51		       1b		      ei
+     24  1d52
+     25  1d52
+     26  1d52		       76		      lis	6
+     27  1d53		       15		      sl	4
+     28  1d54		       b0		      outs	0
+     29  1d55		       13		      sl	1
+     30  1d56		       b0		      outs	0
+     31  1d57
+      0  1d57					      plotwait
+      1  1d57		       76		      lis	6
+      2  1d58				   .Delayplotwait
+      3  1d58		       24 ff		      ai	$ff
+      4  1d5a		       94 fd		      bnz	.Delayplotwait
+     57  1d5c		       71		      lis	1
+     58  1d5d		       c3		      as	R3
+     59  1d5e		       53		      lr	3,a
+     60  1d5f		       25 3a		      ci	58
+     61  1d61		       94 90		      bnz	save_clear_screen_line_loop
+      0  1d63					      RTS
+      1  1d63		       1a		      di
+      2  1d64		       4d		      lr	a,i
+      3  1d65		       4d		      lr	a,i
+      4  1d66		       05		      lr	kl,a
+      5  1d67		       4c		      lr	a,s
+      6  1d68		       04		      lr	ku,a
+      7  1d69		       09		      lr	pc1,k
+      8  1d6a		       1c		      pop
+     63  1d6b
+     64  1d6b				   save_clear_palette
+     65  1d6b							;in r1 palette
+     66  1d6b
+      0  1d6b					      SUBFUNC
+      0  1d6b					      SUBFUNC_NO_EI
+      1  1d6b		       08		      lr	k,pc1
+      2  1d6c		       00		      lr	a,ku
+      3  1d6d		       5e		      lr	d,a
+      4  1d6e		       01		      lr	a,kl
+      5  1d6f		       5e		      lr	d,a
+      2  1d70		       1b		      ei
+     68  1d71		       70		      clr
+     69  1d72		       53		      lr	R3,a
+     70  1d73				   save_clear_palette_loop
+     71  1d73		       20 7a		      li	$7a
+     72  1d75		       52		      lr	R2,a
+      0  1d76					      plot_fast_save	1,2,3,PORT_5_COPY
+      1  1d76
+      2  1d76		       41		      lr	A, 1
+      3  1d77		       b1		      outs	1
+      4  1d78
+      5  1d78
+      6  1d78		       74		      lis	4
+      7  1d79		       c2		      as	2
+      8  1d7a		       18		      com
+      9  1d7b		       b4		      outs	4
+     10  1d7c
+     11  1d7c		       1a		      di
+     12  1d7d		       48		      lr	a,PORT_5_COPY
+     13  1d7e		       21 c0		      ni	$c0
+     14  1d80		       58		      lr	PORT_5_COPY,a
+     15  1d81
+     16  1d81		       74		      lis	4
+     17  1d82		       c3		      as	3
+     18  1d83		       18		      com
+     19  1d84		       21 3f		      ni	$3f
+     20  1d86		       e8		      xs	PORT_5_COPY
+     21  1d87		       58		      lr	PORT_5_COPY,a
+     22  1d88		       b5		      outs	5
+     23  1d89		       1b		      ei
+     24  1d8a
+     25  1d8a
+     26  1d8a		       76		      lis	6
+     27  1d8b		       15		      sl	4
+     28  1d8c		       b0		      outs	0
+     29  1d8d		       13		      sl	1
+     30  1d8e		       b0		      outs	0
+     31  1d8f
+      0  1d8f					      plotwait
+      1  1d8f		       76		      lis	6
+      2  1d90				   .Delayplotwait
+      3  1d90		       24 ff		      ai	$ff
+      4  1d92		       94 fd		      bnz	.Delayplotwait
+     75  1d94		       32		      ds	R2
+     76  1d95		       41		      lr	a,R1
+     77  1d96		       13		      sl	1
+     78  1d97		       54		      lr	R4,a
+      0  1d98					      plot_fast_save	4,2,3,PORT_5_COPY
+      1  1d98
+      2  1d98		       44		      lr	A, 4
+      3  1d99		       b1		      outs	1
+      4  1d9a
+      5  1d9a
+      6  1d9a		       74		      lis	4
+      7  1d9b		       c2		      as	2
+      8  1d9c		       18		      com
+      9  1d9d		       b4		      outs	4
+     10  1d9e
+     11  1d9e		       1a		      di
+     12  1d9f		       48		      lr	a,PORT_5_COPY
+     13  1da0		       21 c0		      ni	$c0
+     14  1da2		       58		      lr	PORT_5_COPY,a
+     15  1da3
+     16  1da3		       74		      lis	4
+     17  1da4		       c3		      as	3
+     18  1da5		       18		      com
+     19  1da6		       21 3f		      ni	$3f
+     20  1da8		       e8		      xs	PORT_5_COPY
+     21  1da9		       58		      lr	PORT_5_COPY,a
+     22  1daa		       b5		      outs	5
+     23  1dab		       1b		      ei
+     24  1dac
+     25  1dac
+     26  1dac		       76		      lis	6
+     27  1dad		       15		      sl	4
+     28  1dae		       b0		      outs	0
+     29  1daf		       13		      sl	1
+     30  1db0		       b0		      outs	0
+     31  1db1
+      0  1db1					      plotwait
+      1  1db1		       76		      lis	6
+      2  1db2				   .Delayplotwait
+      3  1db2		       24 ff		      ai	$ff
+      4  1db4		       94 fd		      bnz	.Delayplotwait
+     81  1db6		       71		      lis	1
+     82  1db7		       c3		      as	R3
+     83  1db8		       53		      lr	R3,a
+     84  1db9		       25 3a		      ci	58
+     85  1dbb		       94 b7		      bnz	save_clear_palette_loop
+      0  1dbd					      RTS
+      1  1dbd		       1a		      di
+      2  1dbe		       4d		      lr	a,i
+      3  1dbf		       4d		      lr	a,i
+      4  1dc0		       05		      lr	kl,a
+      5  1dc1		       4c		      lr	a,s
+      6  1dc2		       04		      lr	ku,a
+      7  1dc3		       09		      lr	pc1,k
+      8  1dc4		       1c		      pop
+     87  1dc5
+     88  1dc5					      MAC	delay
+     89  1dc5					      li	{1}
+     90  1dc5					      lr	R5,a
+     91  1dc5				   .delay1
+     92  1dc5					      LI	$00	;$008f - parameter in R5, uses A
+     93  1dc5				   .dlyloop
+     94  1dc5					      inc		;
+     95  1dc5					      BNZ	.dlyloop	;
+     96  1dc5					      DS	R5	;
+     97  1dc5					      BNZ	.delay1	;
+     98  1dc5					      ENDM
+     99  1dc5
+    100  1dc5
+    101  1dc5							; increments the Ram -Address DC0 is pointing at , returns Val in Rx and A
+    102  1dc5					      MAC	inc_mem
+    103  1dc5
+    104  1dc5					      lm
+    105  1dc5					      inc
+    106  1dc5					      lr	{1},A
+    107  1dc5					      li	$ff
+    108  1dc5					      adc
+    109  1dc5					      lr	A,{1}
+    110  1dc5					      st
+    111  1dc5
+    112  1dc5					      ENDM
+    113  1dc5
+    114  1dc5					      MAC	inc_mem_hold
+    115  1dc5
+    116  1dc5					      lm
+    117  1dc5					      inc
+    118  1dc5					      lr	{1},A
+    119  1dc5					      li	$ff
+    120  1dc5					      adc
+    121  1dc5					      lr	A,{1}
+    122  1dc5					      st
+    123  1dc5					      li	$ff
+    124  1dc5					      adc
+    125  1dc5
+    126  1dc5					      ENDM
+    127  1dc5
+    128  1dc5					      MAC	dec_mem
+    129  1dc5
+    130  1dc5					      lm
+    131  1dc5					      lr	{1},A
+    132  1dc5					      ds	{1}
+    133  1dc5					      li	$ff
+    134  1dc5					      adc
+    135  1dc5					      lr	A,{1}
+    136  1dc5					      st
+    137  1dc5
+    138  1dc5					      ENDM
+    139  1dc5
+    140  1dc5					      MAC	dec_mem_hold
+    141  1dc5
+    142  1dc5					      lm
+    143  1dc5					      lr	{1},A
+    144  1dc5					      ds	{1}
+    145  1dc5					      li	$ff
+    146  1dc5					      adc
+    147  1dc5					      lr	A,{1}
+    148  1dc5					      st
+    149  1dc5					      li	$ff
+    150  1dc5					      adc
+    151  1dc5
+    152  1dc5
+    153  1dc5					      ENDM
+------- FILE a_menu.asm
+    910  1dc5
+    911  1dc5							;===========================================================================
+    912  1dc5							; Signature
+    913  1dc5							;===========================================================================
+    914  1dc5
+    915  1dc5				   signature
+    916  1dc5							;1234567890ABCDEF0
+    917  1dc5		       20 20 20 54*	      .byte.b	"   TRSI in 2025  "	; 16-byte signature
+    918  1dd6
